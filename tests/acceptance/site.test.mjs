@@ -108,3 +108,27 @@ test('static output contains only website assets and subpath local references', 
     assert.doesNotMatch(value, /^https?:\/\/(?:fonts\.googleapis|fonts\.gstatic|unpkg|cdn\.jsdelivr)\./i);
   }
 });
+
+test('industry stories have shareable static routes and a complete local link graph', async () => {
+  for (const route of ['cases', 'cases/manufacturing', 'cases/global-trade']) {
+    const page = await readFile(resolve(root, route, 'index.html'), 'utf8');
+    assert.equal((page.match(/<h1\b/g) || []).length, 1, 'Each story requires one main title.');
+    assert.match(plain(page), /方案示例|行业场景/);
+    assert.doesNotMatch(page, /<iframe\b|<form\b/i);
+    assert.match(page, /<link[^>]+rel="canonical"/);
+  }
+  const origin = 'https://xinbochen-jason.github.io';
+  for (const file of (await files(root)).filter(file => extname(file) === '.html')) {
+    const content = await readFile(file, 'utf8');
+    const route = relative(root, file).replaceAll('\\', '/').replace(/index\.html$/, '');
+    for (const [, reference] of content.matchAll(/(?:src|href)="([^"]+)"/g)) {
+      if (/^(?:data:|mailto:|tel:)/.test(reference)) continue;
+      const url = new URL(reference.replaceAll('&amp;', '&'), origin + contract.basePath + route);
+      if (url.origin !== origin) continue;
+      assert.ok(url.pathname.startsWith(contract.basePath), 'Page escapes project base: ' + reference);
+      const targetPath = resolve(root, decodeURIComponent(url.pathname.slice(contract.basePath.length)), url.pathname.endsWith('/') ? 'index.html' : '');
+      const target = await readFile(targetPath);
+      if (url.hash) assert.ok(target.toString('utf8').includes(`id="${decodeURIComponent(url.hash.slice(1))}"`), 'Missing anchor: ' + reference);
+    }
+  }
+});

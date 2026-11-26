@@ -1,0 +1,15 @@
+---
+import { cases } from '../data/cases';
+import SystemView from './SystemView.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<div class="case-card-grid">
+  {cases.map(item => <article class="case-card">
+    <a href={`${base}cases/${item.slug}/`} class="case-card-link" aria-label={`查看${item.industry}方案：${item.shortTitle}`}>
+      <SystemView kind={item.slug} compact />
+      <div class="case-card-meta"><p class="eyebrow">{item.industry} <span>/ 方案示例</span></p><span class="case-link-arrow" aria-hidden="true">↗</span></div>
+      <h3>{item.shortTitle}</h3><p class="case-summary">{item.summary}</p>
+      <ul class="case-tags" aria-label="方案能力">{item.tags.map(tag => <li>{tag}</li>)}</ul>
+    </a>
+  </article>)}
+</div>

@@ -9,6 +9,7 @@ export const site = {
   positioning: '定制化软件 · AI 智能体 · 数字化与智能化解决方案',
   navigation: [
     { label: '业务能力', id: 'capabilities' },
+    { label: '行业案例', id: 'cases' },
     { label: '合作方式', id: 'approach' },
     { label: '团队介绍', id: 'team' },
     { label: '联系我们', id: 'about' },

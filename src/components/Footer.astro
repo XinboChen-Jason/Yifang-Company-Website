@@ -1,0 +1,23 @@
+---
+import { site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const { isHome = false } = Astro.props;
+---
+      <div class="dark-region">
+        <div class="bottom-grid wrap">
+          <section id="about" aria-labelledby="about-title">
+            <p class="eyebrow">04 / ABOUT MODUS</p>
+            <h2 id="about-title">{site.aboutHeading}</h2>
+            <p class="about-copy">{site.about.map(line => <span>{line}</span>)}</p>
+          </section>
+          <section id="contact" aria-labelledby="contact-title">
+            <p class="eyebrow">05 / CONTACT</p>
+            <h2 id="contact-title">联系信息</h2>
+            <p>{site.contactPlaceholder}</p>
+          </section>
+        </div>
+        <footer class="site-footer wrap">
+          <a class="brand" href={isHome ? '#home' : base} aria-label="易方 MODUS 返回首页"><img src={`${base}brand/lockup-reversed.svg`} width="420" height="120" alt="易方 MODUS" /></a>
+          <div class="footer-line"><p>{site.legalEntity}<span aria-hidden="true"> · </span>{site.brand}</p><p class="english-label">{site.englishSlogan}</p></div>
+        </footer>
+      </div>
