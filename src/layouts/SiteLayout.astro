@@ -1,0 +1,11 @@
+---
+import {site} from '../data/content';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteBehavior from '../components/SiteBehavior.astro';
+import '../styles/theme.css';
+interface Props {title?:string;description?:string;}
+const {title=site.title,description=site.description}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+---
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="description" content={description} /><meta name="theme-color" content="#FFFFFF" /><title>{title}</title><link rel="icon" type="image/svg+xml" href={`${base}brand/mark-small.svg`} /><link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" /></head><body><a class="skip-link" href="#main">跳至主要内容</a><SiteHeader /><main id="main" tabindex="-1"><slot /></main><SiteFooter /><SiteBehavior /></body></html>

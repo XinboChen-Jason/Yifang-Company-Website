@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "variants": [
+    {
+      "source": "public/brand/lockup-ink.svg",
+      "file": "public/brand/lockup-blue.svg",
+      "sourceSha256": "f343bff8196bb583bdb948cd46461885a3d5a4bf69b5270615a53dd1f55d9b87",
+      "sha256": "2fa148771da51e92eb8536fcc63be4c0563bde1123c2051b1886d0827d8d7f3f",
+      "changes": [
+        "Accent #C8402A to #285BEB, matching 2026 PDF",
+        "White variant changes #F2F0EB to #FFFFFF",
+        "viewBox and width crop unused whitespace: 420 to 285; original geometry/text unchanged"
+      ]
+    },
+    {
+      "source": "public/brand/lockup-reversed.svg",
+      "file": "public/brand/lockup-white-blue.svg",
+      "sourceSha256": "b5219e226fa7fdbf8fddb3fb329fb12905e7b5a38d13700813cd5881953cdd59",
+      "sha256": "c3bea6f0c77ba4f5c2ca16fa2802a1626593c73687c326d4ec924fb5fe00694e",
+      "changes": [
+        "Accent #C8402A to #285BEB, matching 2026 PDF",
+        "White variant changes #F2F0EB to #FFFFFF",
+        "viewBox and width crop unused whitespace: 420 to 285; original geometry/text unchanged"
+      ]
+    }
+  ]
+}

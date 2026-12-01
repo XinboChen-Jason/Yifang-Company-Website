@@ -1,0 +1,7 @@
+---
+import { Picture } from 'astro:assets';
+import {media,mediaAlt,type MediaKey} from '../data/media';
+interface Props {kind: Exclude<MediaKey,'heroMobile'>; sizes?:string; eager?:boolean; class?:string; }
+const {kind,sizes='(max-width: 767px) calc(100vw - 48px), (max-width: 1100px) 45vw, 620px',eager=false,class:className}=Astro.props;
+---
+<Picture class={className} src={media[kind]} alt={mediaAlt[kind]} formats={['avif','webp']} fallbackFormat="webp" widths={[360,640,800,1200].filter(w=>w<=media[kind].width)} sizes={sizes} loading={eager?'eager':'lazy'} decoding="async" quality={78} />

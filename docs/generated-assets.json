@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-01",
+  "assets": [
+    {
+      "key": "hero",
+      "file": "src/assets/modus-2026/modus-2026-hero.webp",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 83192,
+      "sha256": "035753412a864c75b90ce37298292b2c5026294ce36ccea50e731b01e371fe3c",
+      "alt": "精密金属组件与工程工作区，深蓝色光线中的企业研发场景示意",
+      "origin": "Generated with built-in Image Gen; scenario illustration, not a photograph of customer premises.",
+      "prompt": "Photorealistic enterprise engineering editorial photography, premium architectural and product photography, soft directional daylight from upper right with quiet cool practical lighting, restrained palette #0C1C32 navy, #285BEB blue and #D9E2EA silver, medium-wide 35mm camera with natural perspective and carefully controlled depth, neutral-cool desaturated color grade, authentic clean business environments and physical materials, no identifiable people. No text, letters, numbers, logos, watermarks, readable screens, fake graphs, holograms, luminous network overlays, robot mascots or brand marks anywhere. 1920x1080 landscape HERO background asset, not a web page. An elegant enterprise engineering laboratory with charcoal concrete architecture, clean precision-machined silver metal assembly prominently at right foreground, dark quiet workstations in background, distant glass partitions and subtle real blue equipment lights. Leave LEFT 60 percent dark and visually quiet with real shadows for white headline overlay in code. Full bleed edge to edge composition with generous headroom, matching the physical scene in the supplied website concept. Entirely remove all page UI, text, header, buttons and logos; deliver ONLY the cinematic standalone photograph."
+    },
+    {
+      "key": "knowledge",
+      "file": "src/assets/modus-2026/modus-2026-knowledge.webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 62770,
+      "sha256": "968c6fceb4f3eef84be4a4f0912a4f6f2c2548041969b86aaa1ca843caf736f0",
+      "alt": "工程图纸、技术资料与精密零件构成的知识工程场景示意",
+      "origin": "Generated with built-in Image Gen; scenario illustration, not a photograph of customer premises.",
+      "prompt": "Photorealistic enterprise engineering editorial photography, premium architectural and product photography, soft directional daylight from upper right with quiet cool practical lighting, restrained palette #0C1C32 navy, #285BEB blue and #D9E2EA silver, medium-wide 35mm camera with natural perspective and carefully controlled depth, neutral-cool desaturated color grade, authentic clean business environments and physical materials, no identifiable people. No text, letters, numbers, logos, watermarks, readable screens, fake graphs, holograms, luminous network overlays, robot mascots or brand marks anywhere. 800x600 landscape SECTION photography asset. An organized engineering desk with carefully laid out unlettered technical drawings of a mechanical assembly, precision-machined component, tidy closed reference binders, a dark blank-monitor workstation and glass industrial room beyond. Emphasize knowledge, documentation and disciplined engineering. Balanced natural photograph, no people, no readable symbols on paper, objects have physically correct geometry, subtle blue reflections."
+    },
+    {
+      "key": "infrastructure",
+      "file": "src/assets/modus-2026/modus-2026-infrastructure.webp",
+      "width": 800,
+      "height": 600,
+      "bytes": 89836,
+      "sha256": "65f1c683d35024871e4860625cb417346a5af5776a80561d864cd2c170aa9bb5",
+      "alt": "排列有序的企业服务器与基础设施场景示意",
+      "origin": "Generated with built-in Image Gen; scenario illustration, not a photograph of customer premises.",
+      "prompt": "Photorealistic enterprise engineering editorial photography, premium architectural and product photography, soft directional daylight from upper right with quiet cool practical lighting, restrained palette #0C1C32 navy, #285BEB blue and #D9E2EA silver, medium-wide 35mm camera with natural perspective and carefully controlled depth, neutral-cool desaturated color grade, authentic clean business environments and physical materials, no identifiable people. No text, letters, numbers, logos, watermarks, readable screens, fake graphs, holograms, luminous network overlays, robot mascots or brand marks anywhere. 800x600 landscape SECTION photograph of a well-engineered real enterprise server and integration room: precise orderly charcoal server cabinets, structured cabling, restrained practical blue indicator lights, immaculate but plausible, deep perspective to right, natural metallic details. No neon science fiction, no central glowing orb, no data HUD, no people, no labels. High-end real architectural photography."
+    },
+    {
+      "key": "manufacturing",
+      "file": "src/assets/modus-2026/modus-2026-manufacturing.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 97600,
+      "sha256": "fbd6e22d8a3f8577f3c0ae701057d5a65c0e0c94e2d951b1e859ecb5523052f9",
+      "alt": "数控加工设备与精密工件构成的工业制造场景示意",
+      "origin": "Generated with built-in Image Gen; scenario illustration, not a photograph of customer premises.",
+      "prompt": "Photorealistic enterprise engineering editorial photography, premium architectural and product photography, soft directional daylight from upper right with quiet cool practical lighting, restrained palette #0C1C32 navy, #285BEB blue and #D9E2EA silver, medium-wide 35mm camera with natural perspective and carefully controlled depth, neutral-cool desaturated color grade, authentic clean business environments and physical materials, no identifiable people. No text, letters, numbers, logos, watermarks, readable screens, fake graphs, holograms, luminous network overlays, robot mascots or brand marks anywhere. 1200x800 landscape CASE photo asset. Close view into a modern CNC machining centre working a precision silver metal housing, fine machined metal surfaces, plausible spindle and tool aligned above the workpiece, clean enclosed production environment, selective focus, crisp physical engineering detail, quiet blue coolant nozzle. No excessive sparks, no text, no people, no glowing diagram. Useful for industrial knowledge, production planning and equipment-maintenance scenarios."
+    },
+    {
+      "key": "campus",
+      "file": "src/assets/modus-2026/modus-2026-campus.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 214328,
+      "sha256": "219854a6cd5c19381da4b980a7ffd6ec0c8132a1a0d69a2e2823dcf442f39209",
+      "alt": "现代产业园区的建筑、道路与绿化鸟瞰场景示意",
+      "origin": "Generated with built-in Image Gen; scenario illustration, not a photograph of customer premises.",
+      "prompt": "Photorealistic enterprise engineering editorial photography, premium architectural and product photography, soft directional daylight from upper right with quiet cool practical lighting, restrained palette #0C1C32 navy, #285BEB blue and #D9E2EA silver, medium-wide 35mm camera with natural perspective and carefully controlled depth, neutral-cool desaturated color grade, authentic clean business environments and physical materials, no identifiable people. No text, letters, numbers, logos, watermarks, readable screens, fake graphs, holograms, luminous network overlays, robot mascots or brand marks anywhere. 1200x800 landscape CASE photo asset. Architectural aerial photograph of a contemporary southern-China business and light-industrial campus, white low-rise precision-production and office buildings, blue-gray glass, planted internal roads, a small service yard, tasteful geometric layout, sunny clear atmospheric daylight, no recognizable real location, no signage, no logos or text. Calm credible large-scale campus operations, not futuristic megacity. Composition centred for both mobile crop and large landscape card."
+    },
+    {
+      "key": "operations",
+      "file": "src/assets/modus-2026/modus-2026-operations.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 107756,
+      "sha256": "e1390cb73a37f6cb1f3a0e181143322a124cd5532abc2825951aea8109b1733d",
+      "alt": "明亮有序的企业运营工作区与协作环境场景示意",
+      "origin": "Generated with built-in Image Gen; scenario illustration, not a photograph of customer premises.",
+      "prompt": "Photorealistic enterprise engineering editorial photography, premium architectural and product photography, soft directional daylight from upper right with quiet cool practical lighting, restrained palette #0C1C32 navy, #285BEB blue and #D9E2EA silver, medium-wide 35mm camera with natural perspective and carefully controlled depth, neutral-cool desaturated color grade, authentic clean business environments and physical materials, no identifiable people. No text, letters, numbers, logos, watermarks, readable screens, fake graphs, holograms, luminous network overlays, robot mascots or brand marks anywhere. 1200x800 landscape CASE photo asset. A refined enterprise operations office with orderly workstations along large windows, dark blank monitors, a restrained tablet and unlettered business papers, soft blue-gray glass and abstract distant office forms, natural daylight, no people or identifiable business. Calm specific material detail and professional operational environment. No visible charts or readable UI, no brand signage. Useful for business intelligence, service operations, content and commerce workflow scenarios."
+    },
+    {
+      "key": "hero-mobile",
+      "file": "src/assets/modus-2026/modus-2026-hero-mobile.webp",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 71568,
+      "sha256": "388cf8f82e5f5479e62f7fd2758dcbe9195d4af1504db954020534edbacb4eba",
+      "alt": "深蓝工程环境中位于画面下方的精密金属组件，手机首屏场景示意",
+      "origin": "Generated with built-in Image Gen; scenario illustration, not a photograph of customer premises.",
+      "prompt": "Photorealistic enterprise engineering editorial photography, premium architectural and product photography, soft directional daylight from upper right with quiet cool practical lighting, restrained palette #0C1C32 navy, #285BEB blue and #D9E2EA silver, medium-wide 35mm camera with natural perspective and carefully controlled depth, neutral-cool desaturated color grade, authentic clean business environments and physical materials, no identifiable people. No text, letters, numbers, logos, watermarks, readable screens, fake graphs, holograms, luminous network overlays, robot mascots or brand marks anywhere. 1080x1920 vertical portrait MOBILE HERO photograph, a composition companion to the supplied landscape asset. Same actual laboratory, same precision-machined metal assembly and charcoal blue engineering environment. TOP 65 percent and LEFT 70 percent mostly dark charcoal concrete wall and shadow, deliberately quiet for white HTML headline. Put the metallic machined housing and a small part of the workbench in the LOWER RIGHT quarter only; a restrained glass partition on right edge, minimal bright areas. No page UI, no text, no controls. Natural physical architecture and cinematic premium lighting. This is not an image of a website. Fill the entire portrait. Preserve the quiet natural engineering aesthetic, do not add digital overlays or symbols."
+    },
+    {
+      "key": "supply",
+      "file": "src/assets/modus-2026/modus-2026-supply.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 136464,
+      "sha256": "710eb6608449901cb7dbfd92f15f53ffb089aa29a93fff59415cb0774e7c50eb",
+      "alt": "仓库货架、包装工作台与物流装卸区的订单履约场景示意",
+      "origin": "Generated with built-in Image Gen; scenario illustration, not a photograph of customer premises.",
+      "prompt": "Photorealistic enterprise engineering editorial photography, premium architectural and product photography, soft directional daylight from upper right with quiet cool practical lighting, restrained palette #0C1C32 navy, #285BEB blue and #D9E2EA silver, medium-wide 35mm camera with natural perspective and carefully controlled depth, neutral-cool desaturated color grade, authentic clean business environments and physical materials, no identifiable people. No text, letters, numbers, logos, watermarks, readable screens, fake graphs, holograms, luminous network overlays, robot mascots or brand marks anywhere. 1200x800 landscape CASE photograph, an orderly mid-size enterprise distribution warehouse, rows of unlabelled neutral cartons, a clean packing bench with handheld barcode scanner and blank tablet, physical rolling racks and a small loading area in background. Plausible human-scale logistics and order fulfillment process, not sci-fi robotics, no logos or readable labels. Detail-rich premium blue-gray industrial photography. Balanced focal point for card and mobile crops."
+    },
+    {
+      "key": "commerce",
+      "file": "src/assets/modus-2026/modus-2026-commerce.webp",
+      "width": 1200,
+      "height": 800,
+      "bytes": 84620,
+      "sha256": "993975d82a751afeeaca5480786e164a16c6bc67484569cde718c7d56f8abb1c",
+      "alt": "商品、无品牌包装与摄影设备构成的商品运营场景示意",
+      "origin": "Generated with built-in Image Gen; scenario illustration, not a photograph of customer premises.",
+      "prompt": "Photorealistic enterprise engineering editorial photography, premium architectural and product photography, soft directional daylight from upper right with quiet cool practical lighting, restrained palette #0C1C32 navy, #285BEB blue and #D9E2EA silver, medium-wide 35mm camera with natural perspective and carefully controlled depth, neutral-cool desaturated color grade, authentic clean business environments and physical materials, no identifiable people. No text, letters, numbers, logos, watermarks, readable screens, fake graphs, holograms, luminous network overlays, robot mascots or brand marks anywhere. 1200x800 landscape CASE photograph, a refined product-content preparation studio within an enterprise: neatly arranged unbranded matte white packaging boxes and simple neutral household product objects on a pale gray desk, camera and softbox at side, laptop turned so its display is dark, color swatches without text, orderly product assets ready for ecommerce catalog photography. Authentic minimal working studio, premium material detail, soft blue-gray daylight, no recognizable branded products, no readable text or UI. Framed for both card and mobile."
+    }
+  ]
+}

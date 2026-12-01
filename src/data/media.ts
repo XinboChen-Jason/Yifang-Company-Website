@@ -1,0 +1,12 @@
+import hero from '../assets/modus-2026/modus-2026-hero.webp';
+import heroMobile from '../assets/modus-2026/modus-2026-hero-mobile.webp';
+import knowledge from '../assets/modus-2026/modus-2026-knowledge.webp';
+import infrastructure from '../assets/modus-2026/modus-2026-infrastructure.webp';
+import manufacturing from '../assets/modus-2026/modus-2026-manufacturing.webp';
+import campus from '../assets/modus-2026/modus-2026-campus.webp';
+import operations from '../assets/modus-2026/modus-2026-operations.webp';
+import supply from '../assets/modus-2026/modus-2026-supply.webp';
+import commerce from '../assets/modus-2026/modus-2026-commerce.webp';
+export const media={hero,heroMobile,knowledge,infrastructure,manufacturing,campus,operations,supply,commerce};
+export type MediaKey=keyof typeof media;
+export const mediaAlt={hero:'精密金属组件与企业研发工作区场景示意',knowledge:'工程图纸、技术资料与精密零件的知识工程场景示意',infrastructure:'企业服务器与基础设施场景示意',manufacturing:'数控加工设备与精密工件场景示意',campus:'现代产业园区的建筑与道路鸟瞰场景示意',operations:'明亮有序的企业运营工作区场景示意',supply:'仓库货架、包装工作台与物流装卸区的订单履约场景示意',commerce:'商品、无品牌包装与摄影设备构成的商品运营场景示意'};

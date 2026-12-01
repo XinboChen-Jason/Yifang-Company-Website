@@ -9,6 +9,15 @@ const output=await files(resolve('dist'));
 const js=output.filter(path=>extname(path)==='.js');
 let compressedJs=0;
 for(const path of js)compressedJs+=gzipSync(await readFile(path)).length;
+// Small Astro modules may be inlined. Count the largest page's inline payload
+// as well, so a zero external-JS result cannot hide actual visitor JavaScript.
+let maximumInline=0;
+for(const path of output.filter(path=>extname(path)==='.html')){
+  const html=await readFile(path,'utf8');
+  const inline=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(match=>match[1]).join('\n');
+  if(inline.trim())maximumInline=Math.max(maximumInline,gzipSync(inline).length);
+}
+compressedJs+=maximumInline;
 assert.ok(compressedJs<=contract.budgets.jsGzipBytes,'Compressed JS exceeds the approved budget: '+compressedJs);
 const arg=process.argv.indexOf('--evidence-root');
 const evidence=resolve(arg>=0?process.argv[arg+1]:'../runs/validation');

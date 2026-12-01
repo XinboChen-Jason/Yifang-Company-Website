@@ -17,11 +17,13 @@
 
 二者使用 `docs/subset-fonts.mjs` 在本机生成 WOFF2 文本子集，保留授权与名称记录，字重裁剪为 400–700；Inter 光学尺寸固定为 14。原始 Git blob、下载 URL、原始 SHA-256、子集 SHA-256、字符集及授权文件 hash 位于 `docs/font-assets.json`。未向字体提供商发送本地文字。子集在 OFL 下分发；新增文字需重新裁剪。授权文本仅移除行尾空格并归一化 LF，完整版权与条款保留，来源与交付 hash 分别记录。系统字体仅作为设备已有回退，不随站点复制。
 
-## 品牌、雕塑与图标
+## 品牌、图片与图标
 
-`public/brand/` 的五个 SVG 来自 owner 确认且单独列明的品牌输入，保留原始 SVG 路径、viewBox、文字与颜色，仅按仓库既有规则将行尾归一化为 LF；来源与交付 hash 对照在 `docs/brand-assets.json`。品牌使用范围为本官网，未引入整套私有素材包，也未声称其为第三方开源标志。SVG 内的文字有系统字体回退。
+`public/brand/` 的原始 SVG 来自 owner 确认的品牌输入，原件来源与交付 hash 对照在 `docs/brand-assets.json`。本轮添加蓝色变体：保留原始几何与文字，将强调色改为新 PDF 的蓝色，视框裁去空白；白色变体的主色同步为纯白。具体源文件、改动与 hash 见 `docs/brand-variants.json`。未重新生成标志或引入整套私有素材包。SVG 内的文字有系统字体回退。
 
-`src/assets/spatial-sculpture.png` 是确认的原创 AI 生成抽象空间雕塑，SHA-256：`29f1712874cda3bb2d8e821a2ad2be27d408f373975e98501a9512ccdd2a9de5`。它是视觉插画，不代表真实产品、客户案例或公司标志。构建仅生成响应式 AVIF/WebP，不改色或重画。未为本次实现再次调用生成服务。六个线条服务图标由本项目直接编写 SVG 几何路径，没有引入外部图标库。
+`src/assets/modus-2026/` 的九张配图由本轮内置 Image Gen 生成，统一摄影风格，包含独立手机首屏构图。它们是场景示意，不代表真实客户现场、团队照片或历史交付证据。实际尺寸、字节数、文件 hash、alt 与提示词在 `docs/generated-assets.json`；构建生成本地响应式 AVIF/WebP。原始生成结果、设计概念与企业 PDF 不进入产品 Git。旧版 `spatial-sculpture.png` 仅作为历史源素材保留，当前页面不引用、不输出该图。
+
+箭头与菜单控件使用本项目直接编写的简洁 SVG 路径，没有引入外部图标库。参考站仅用于布局与视觉研究，未复制其源码、图片、客户标志或业务声明。
 
 ## 手动工作流 action 来源
 

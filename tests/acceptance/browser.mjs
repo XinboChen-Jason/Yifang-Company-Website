@@ -1,104 +1,53 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
-import { resolve, relative, isAbsolute, extname } from 'node:path';
-import { gzipSync } from 'node:zlib';
-import { chromium } from 'playwright-core';
-
-const contract = JSON.parse(await readFile(new URL('./contract.json', import.meta.url), 'utf8'));
-const repo = process.cwd(), dist = resolve(repo, 'dist'), runs = resolve(repo, '../runs');
-const arg = process.argv.indexOf('--evidence-root');
-const evidence = resolve(arg >= 0 ? process.argv[arg + 1] : resolve(runs, 'validation'));
-const rel = relative(runs, evidence);
-assert.ok(!isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + (process.platform === 'win32' ? '\\' : '/')), 'Evidence must remain inside project runs.');
-await mkdir(evidence, { recursive: true });
-const fallback = process.argv.includes('--fallbacks');
-const mime = { '.html':'text/html; charset=utf-8', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.avif':'image/avif', '.woff2':'font/woff2', '.ico':'image/x-icon', '.txt':'text/plain' };
-const server = createServer(async (req, res) => {
-  try {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    if (!pathname.startsWith(contract.basePath)) { res.writeHead(404).end(); return; }
-    let file = resolve(dist, pathname.slice(contract.basePath.length) || 'index.html');
-    const path = relative(dist, file);
-    if (isAbsolute(path) || path === '..' || path.startsWith('..' + (process.platform === 'win32' ? '\\' : '/'))) { res.writeHead(403).end(); return; }
-    if ((await stat(file)).isDirectory()) file = resolve(file, 'index.html');
-    let bytes = await readFile(file);
-    const extension = extname(file);
-    const headers = { 'Content-Type':mime[extension] || 'application/octet-stream', 'Cache-Control':'no-store' };
-    if (['.html','.css','.js','.json','.svg','.txt'].includes(extension) && /gzip/.test(req.headers['accept-encoding'] || '')) { bytes = gzipSync(bytes); headers['Content-Encoding']='gzip'; }
-    headers['Content-Length'] = bytes.length;
-    res.writeHead(200, headers).end(bytes);
-  } catch { res.writeHead(404).end(); }
-});
-await new Promise(done => server.listen(0, '127.0.0.1', done));
-const origin = 'http://127.0.0.1:' + server.address().port;
-const browser = await chromium.launch({ executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless:true });
-const receipts = [];
-try {
-  const variants = fallback ? [
-    { name:'no-js',width:390,height:844,javaScriptEnabled:false },
-    { name:'reduced-motion',width:390,height:844,reducedMotion:'reduce' },
-    { name:'font-fallback',width:390,height:844,blockFonts:true },
-  ] : [320,360,375,390,430,768,1366,1440].map(width => ({ name:String(width),width,height:width < 768 ? 844 : 960 }));
-  for (const variant of variants) {
-    const context = await browser.newContext({ viewport:{width:variant.width,height:variant.height}, javaScriptEnabled:variant.javaScriptEnabled !== false, reducedMotion:variant.reducedMotion || 'no-preference' });
-    const page = await context.newPage(), failures=[], external=[], consoleErrors=[];
-    await page.route('**/*', route => {
-      const request = route.request(),url=request.url();
-      if (variant.blockFonts && request.resourceType()==='font') return route.abort();
-      if (!url.startsWith(origin+'/') && !url.startsWith('data:') && !url.startsWith('blob:')) { external.push(url); return route.abort(); }
-      return route.continue();
-    });
-    page.on('pageerror', error => consoleErrors.push(error.message));
-    page.on('response', response => { if (response.status()>=400) failures.push(response.url()+' '+response.status()); });
-    const response = await page.goto(origin+contract.basePath, {waitUntil:'networkidle',timeout:30000});
-    assert.equal(response.status(), 200);
-    assert.equal(await page.locator('h1').count(), 1);
-    await page.locator('h1').waitFor({state:'visible'});
-    const geometry = await page.evaluate(() => ({width:innerWidth,scroll:document.documentElement.scrollWidth}));
-    assert.ok(geometry.scroll <= geometry.width+1, 'Horizontal overflow at '+variant.name);
-    for (const item of contract.navigation) {
-      assert.equal(await page.locator('#'+item.id).count(), 1);
-      assert.ok(await page.locator('#'+item.id).isVisible(), 'Hidden core section '+item.id);
-    }
-    for (const family of contract.capabilities) assert.ok((await page.locator('#capabilities').innerText()).includes(family.title));
-    const navigation = await page.locator('header nav').allTextContents();
-    assert.doesNotMatch(navigation.join(' '), /CAPABILITIES|APPROACH|ABOUT|CONTACT/);
-    if (!fallback && variant.width < 768) {
-      const menu = page.getByRole('button',{name:/菜单/});
-      assert.equal(await menu.count(),1,'A labelled touch menu control is required.');
-      await menu.click();
-      assert.equal(await menu.getAttribute('aria-expanded'),'true');
-      const navLink = page.locator('header nav').getByRole('link',{name:'业务能力',exact:true}).filter({visible:true});
-      await navLink.click();
-      assert.equal(await menu.getAttribute('aria-expanded'),'false');
-      assert.equal(new URL(page.url()).hash,'#capabilities');
-      await menu.click(); await page.keyboard.press('Escape');
-      assert.equal(await menu.getAttribute('aria-expanded'),'false');
-    } else if (variant.javaScriptEnabled === false) {
-      const link = page.locator('a[href$="#capabilities"]').filter({visible:true}).first();
-      await link.click();
-      assert.equal(new URL(page.url()).hash,'#capabilities');
-    }
-    if (variant.reducedMotion === 'reduce') {
-      const infinite = await page.evaluate(() => document.getAnimations().filter(animation => animation.playState==='running' && animation.effect?.getComputedTiming().iterations===Infinity).length);
-      assert.equal(infinite,0,'Reduced motion must disable perpetual visual motion.');
-    }
-    assert.deepEqual(external,[],'Visitor rendering must not depend on third-party domains.');
-    assert.deepEqual(failures,[],'Missing local assets');
-    assert.deepEqual(consoleErrors,[],'Page runtime errors');
-    const metrics = await page.evaluate(() => {
-      const nav=performance.getEntriesByType('navigation')[0];
-      const resources=performance.getEntriesByType('resource').map(x=>({url:x.name,encodedBytes:x.encodedBodySize}));
-      return {documentEncodedBytes:nav.encodedBodySize,resources,totalEncodedBytes:nav.encodedBodySize+resources.reduce((n,x)=>n+x.encodedBytes,0)};
-    });
-    await page.goto(origin+contract.basePath,{waitUntil:'networkidle'});
-    await page.screenshot({path:resolve(evidence,variant.name+'-hero.png')});
-    await page.screenshot({path:resolve(evidence,variant.name+'-full.png'),fullPage:true});
-    const colour = await page.locator('#about').evaluate(node => getComputedStyle(node).backgroundColor);
-    receipts.push({variant:variant.name,viewport:[variant.width,variant.height],geometry,metrics,aboutBackground:colour,screenshots:[variant.name+'-hero.png',variant.name+'-full.png'],status:'passed'});
-    await context.close();
-  }
-  await writeFile(resolve(evidence,fallback?'fallbacks.json':'browser.json'),JSON.stringify({schemaVersion:1,basePath:contract.basePath,browser:'Installed Chrome through Playwright; viewport emulation only',realWechatTested:false,checks:receipts},null,2)+'\n');
-  console.log('Protected browser checks passed: '+receipts.length+' scenarios; evidence '+evidence);
-} finally { await browser.close(); await new Promise(done => server.close(done)); }
+import {createServer} from 'node:http';
+import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
+import {resolve,relative,isAbsolute,extname} from 'node:path';
+import {gzipSync} from 'node:zlib';
+import {chromium} from 'playwright-core';
+const contract=JSON.parse(await readFile(new URL('./contract.json',import.meta.url),'utf8'));
+const dist=resolve('dist'),runs=resolve('../runs');
+const arg=process.argv.indexOf('--evidence-root');const evidence=resolve(arg>=0?process.argv[arg+1]:'../runs/validation');
+const rel=relative(runs,evidence);assert.ok(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+(process.platform==='win32'?'\\':'/')));
+await mkdir(evidence,{recursive:true});const fallback=process.argv.includes('--fallbacks');
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.woff2':'font/woff2','.ico':'image/x-icon','.txt':'text/plain'};
+const server=createServer(async(req,res)=>{try{
+ const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(!path.startsWith(contract.basePath)){res.writeHead(404).end();return;}
+ let file=resolve(dist,path.slice(contract.basePath.length)||'index.html');const rel=relative(dist,file);if(isAbsolute(rel)||rel==='..'||rel.startsWith('..'+(process.platform==='win32'?'\\':'/'))){res.writeHead(403).end();return;}
+ if((await stat(file)).isDirectory())file=resolve(file,'index.html');let bytes=await readFile(file);const ext=extname(file);const headers={'Content-Type':mime[ext]||'application/octet-stream','Cache-Control':'no-store'};
+ if(['.html','.css','.js','.json','.svg','.txt'].includes(ext)&&/gzip/.test(req.headers['accept-encoding']||'')){bytes=gzipSync(bytes);headers['Content-Encoding']='gzip';}headers['Content-Length']=bytes.length;res.writeHead(200,headers).end(bytes);
+}catch{res.writeHead(404).end();}});
+await new Promise(done=>server.listen(0,'127.0.0.1',done));const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});const receipts=[];
+try{
+ const variants=fallback?[{name:'no-js',width:390,height:844,javaScriptEnabled:false},{name:'reduced-motion',width:390,height:844,reducedMotion:'reduce'},{name:'font-fallback',width:390,height:844,blockFonts:true}]:[320,360,375,390,430,768,1366,1440].map(width=>({name:String(width),width,height:width<768?844:1000}));
+ for(const variant of variants){
+  const context=await browser.newContext({viewport:{width:variant.width,height:variant.height},javaScriptEnabled:variant.javaScriptEnabled!==false,reducedMotion:variant.reducedMotion||'no-preference'});const page=await context.newPage();const errors=[],missing=[],external=[];
+  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!variant.blockFonts)errors.push(m.text());});page.on('response',r=>{if(r.status()>=400)missing.push(r.url());});
+  await page.route('**/*',route=>{const request=route.request(),url=request.url();if(variant.blockFonts&&request.resourceType()==='font')return route.abort();if(!url.startsWith(origin+'/')&&!url.startsWith('data:')&&!url.startsWith('blob:')){external.push(url);return route.abort();}return route.continue();});
+  const load=async route=>{const response=await page.goto(origin+contract.basePath+route,{waitUntil:'networkidle'});assert.equal(response.status(),200);assert.equal(await page.locator('h1').count(),1);assert.ok((await page.locator('main').innerText()).length>200);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+variant.name+' '+route);};
+  await load('');await page.evaluate(()=>document.fonts.ready);
+  const hero=await page.locator('#home').boundingBox(),heading=await page.locator('h1').boundingBox(),cta=await page.locator('.hero .button').boundingBox();assert.ok(heading.y>=hero.y&&cta.y+cta.height<=hero.y+hero.height,'Hero copy clipped');
+  const heroSrc=await page.locator('.hero-media img').evaluate(el=>el.currentSrc);assert.equal(heroSrc.includes('hero-mobile'),variant.width<768,'Correct responsive hero composition');
+  for(const item of contract.navigation)assert.equal(await page.locator('#'+item.id).count(),1);
+  const metrics=await page.evaluate(()=>{const nav=performance.getEntriesByType('navigation')[0];const resources=performance.getEntriesByType('resource').map(x=>({url:x.name,encodedBytes:x.encodedBodySize}));return{documentEncodedBytes:nav.encodedBodySize,resources,totalEncodedBytes:nav.encodedBodySize+resources.reduce((n,x)=>n+x.encodedBytes,0)};});
+  await page.screenshot({path:resolve(evidence,variant.name+'-hero.png')});
+  if(variant.javaScriptEnabled!==false&&variant.width<900){const menu=page.locator('.menu-toggle');await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'true');await page.locator('header nav').getByRole('link',{name:'场景案例',exact:true}).click();assert.equal(await menu.getAttribute('aria-expanded'),'false');assert.ok(page.url().endsWith('/cases/'));await menu.click();await page.keyboard.press('Escape');assert.equal(await menu.getAttribute('aria-expanded'),'false');}
+  await load('cases/');assert.equal(await page.locator('.scenario-card').count(),10);
+  if(variant.javaScriptEnabled!==false){
+   for(const [category,count]of [['制造与工业',4],['园区与经营',3],['运营与服务',3]]){await page.getByRole('button',{name:category,exact:true}).click();assert.equal(await page.locator('.scenario-card:not([hidden])').count(),count);assert.equal(new URL(page.url()).searchParams.get('category'),category);}
+   await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('.scenario-card:not([hidden])').count(),3);
+   await page.getByRole('button',{name:/全部场景/}).click();assert.equal(await page.locator('.scenario-card:not([hidden])').count(),10);assert.equal(new URL(page.url()).searchParams.has('category'),false);
+  }else assert.equal(await page.locator('.case-filters').isVisible(),false);
+  await page.locator('.scenario-card-link').first().click();assert.ok(page.url().endsWith('/cases/industrial-knowledge/'));await page.locator('.next-story').click();assert.ok(page.url().endsWith('/cases/production-planning/'));await page.locator('.story-navigation .back-link').click();assert.ok(page.url().endsWith('/cases/'));
+  const seen=[];
+  for(const slug of (['390','1440'].includes(variant.name)?contract.scenarios.map(x=>x.slug):['smart-campus'])){await load('cases/'+slug+'/');assert.equal(await page.locator('.scenario-workflow li').count(),4);assert.equal(await page.locator('.output-grid>div').count(),4);seen.push(slug);}
+  await load('capabilities/');for(const family of contract.capabilities)assert.ok((await page.locator('main').innerText()).includes(family.title));
+  await load('approach/');assert.equal(await page.locator('.delivery-steps>li').count(),6);assert.equal(await page.locator('.engagement-grid article').count(),4);
+  const first=page.locator('.smooth-details').first();await first.locator('summary').click();await page.waitForTimeout(470);assert.equal(await first.getAttribute('open'),'');assert.ok(await first.locator('.details-panel').isVisible());await first.locator('summary').click();await page.waitForTimeout(350);assert.equal(await first.getAttribute('open'),null);
+  if(variant.reducedMotion==='reduce')assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length),0);
+  assert.deepEqual(errors,[],'Console/runtime errors');assert.deepEqual(missing,[],'Missing assets');assert.deepEqual(external,[],'External visitor requests');
+  receipts.push({variant:variant.name,viewport:[variant.width,variant.height],metrics,status:'passed',casesChecked:seen,menu:'passed',filters:variant.javaScriptEnabled===false?'no-JS all visible':'passed with URL restore',interactionPath:'home -> library -> filter -> detail -> next -> list; delivery disclosure open/close',errors,missing,external});await context.close();console.log('passed',variant.name);
+ }
+ await writeFile(resolve(evidence,fallback?'fallbacks.json':'browser.json'),JSON.stringify({schemaVersion:2,basePath:contract.basePath,browser:'Existing Chrome through Playwright. Browser plugin not available. Viewport emulation only.',realWechatTested:false,checks:receipts},null,2)+'\n');
+ console.log('Protected browser checks passed: '+receipts.length+' scenarios.');
+}finally{await browser.close();await new Promise(done=>server.close(done));}
