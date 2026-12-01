@@ -1,0 +1,46 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Photo from '../components/Photo.astro';
+import Arrow from '../components/Arrow.astro';
+import {site} from '../data/content';
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+---
+<SiteLayout title="关于易方与核心团队 — 易方 MODUS" description="了解易方 Modus 的企业定位、方法理念与核心团队。连接业务咨询、软件、AI 与硬件工程，交付可运行、可验收、可演进的系统。">
+  <section id="about" class="company-hero wrap" aria-labelledby="company-title">
+    <div class="company-copy">
+      <p class="section-label">ABOUT MODUS</p>
+      <h1 id="company-title">不止工具，<br />从业务到系统。</h1>
+      <p class="company-intro">{site.about}</p>
+      <div class="about-links">
+        <a class="button button-dark" href="#team">认识核心团队 <Arrow /></a>
+        <a class="inline-link" href={`${base}capabilities/`}>了解业务能力 <Arrow /></a>
+      </div>
+    </div>
+    <figure class="company-photo">
+      <Photo kind="knowledge" eager sizes="(max-width:899px) calc(100vw - 48px), (max-width:1440px) 45vw, 620px" />
+      <figcaption>AI 生成场景示意</figcaption>
+    </figure>
+  </section>
+
+  <section class="company-method surface" aria-labelledby="company-method-title">
+    <div class="wrap">
+      <div class="company-method-heading">
+        <div><p class="section-label">OUR WAY</p><h2 id="company-method-title">一套方法，<br />贯穿复杂问题。</h2></div>
+        <div><p>{site.philosophy}</p><p class="company-position">业务咨询 × 产品体验 × 定制软件<br />AI 智能体 × 工程交付</p><p>一体化，不拆给多家供应商。</p></div>
+      </div>
+      <div class="company-promises">{site.commitments.map((item,i)=><article><p class="section-label">0{i+1} / COMMITMENT</p><h3>{item.title}</h3><p>{item.description}</p></article>)}</div>
+      <a class="inline-link" href={`${base}approach/`}>了解合作方式 <Arrow /></a>
+    </div>
+  </section>
+
+  <section id="team" class="company-team wrap" aria-labelledby="team-title">
+    <p class="section-label">CORE TEAM</p>
+    <div class="team-layout">
+      <div><h2 id="team-title">{site.team.heading.map(line=><span>{line}</span>)}</h2><p class="section-intro">{site.team.intro}</p></div>
+      <div class="team-members">
+        {site.team.members.map(member=><article class="team-member"><p class="section-label">{member.english}</p><h3>{member.name}</h3><p class="member-role">{member.position} / {member.role}</p><div class="member-biography">{member.biography.map(paragraph=><p>{paragraph}</p>)}</div></article>)}
+        <a class="inline-link" href={`${base}approach/#discipline`}>了解交付纪律 <Arrow /></a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

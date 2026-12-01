@@ -1,0 +1,5 @@
+---
+import {stack,governance} from '../data/content';
+const {detailed=false}=Astro.props;
+---
+<div class="stack-diagram" aria-label="五层能力栈和贯穿全栈的治理轴"><ol class="stack-layers">{stack.map(layer=><li><div class="stack-level">{layer.level}</div><div class="stack-text"><h3>{layer.title}</h3>{detailed&&<p>{layer.items.join(' · ')}</p>}</div></li>)}</ol><div class="governance-rail" aria-label="一体化管控轴"><p>{governance.map(item=><span>{item}</span>)}</p></div></div>

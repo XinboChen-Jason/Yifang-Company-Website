@@ -1,36 +1,57 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "brand": "易方 / MODUS",
-  "legalEntity": "深圳市易方化科技有限公司",
-  "slogan": "把复杂，做对。",
+  "slogan": "把复杂，做成可运行的系统。",
   "englishSlogan": "COMPLEXITY, DONE RIGHT.",
   "basePath": "/Yifang-Company-Website/",
   "navigation": [
     {
+      "label": "首页",
+      "id": "home",
+      "path": ""
+    },
+    {
       "label": "业务能力",
-      "id": "capabilities"
+      "id": "capabilities",
+      "path": "capabilities/"
+    },
+    {
+      "label": "场景案例",
+      "id": "cases",
+      "path": "cases/"
     },
     {
       "label": "合作方式",
-      "id": "approach"
+      "id": "approach",
+      "path": "approach/"
     },
     {
-      "label": "团队介绍",
-      "id": "team"
+      "label": "关于易方",
+      "id": "about",
+      "path": "about/"
     },
     {
       "label": "联系我们",
-      "id": "about"
+      "id": "contact",
+      "path": "#contact"
     }
   ],
   "contactPlaceholder": "联系方式即将更新",
   "team": [
-    { "name": "陈欣博", "position": "创始人", "role": "软件与 AI 研发负责人" },
-    { "name": "王晨晖", "position": "联合创始人", "role": "硬件与交付负责人" }
+    {
+      "name": "陈欣博",
+      "position": "创始人",
+      "role": "软件与 AI 研发负责人"
+    },
+    {
+      "name": "王晨晖",
+      "position": "联合创始人",
+      "role": "硬件与交付负责人"
+    }
   ],
   "capabilities": [
     {
-      "title": "业务梳理与规划",
+      "title": "业务流程与规划",
       "english": "BUSINESS STRATEGY",
       "points": [
         "业务访谈与流程梳理",
@@ -44,7 +65,7 @@
       "english": "PRODUCT & EXPERIENCE",
       "points": [
         "信息架构与任务流程",
-        "界面与交互体验设计",
+        "界面与交互体验",
         "原型验证与可用性优化",
         "组件规范与设计系统"
       ]
@@ -118,6 +139,49 @@
     {
       "length": 22,
       "sha256": "6b44aa0fdaf84d3895c46e47714aad54f6cc5fb1d06f7103161fa42cf8882dbe"
+    }
+  ],
+  "contentBaseline": "Owner-requested redesign on 2026-12-01; company/scenario PDF pp.1–19 supersedes old presentation and generated cases. Privacy hashes and resource budgets unchanged.",
+  "scenarios": [
+    {
+      "slug": "industrial-knowledge",
+      "title": "制造与工业知识工程"
+    },
+    {
+      "slug": "production-planning",
+      "title": "排产与订单协同"
+    },
+    {
+      "slug": "smart-campus",
+      "title": "智慧园区一体化管理"
+    },
+    {
+      "slug": "enterprise-brain",
+      "title": "经营决策与企业知识中枢"
+    },
+    {
+      "slug": "business-insight",
+      "title": "经营看板与收入分析"
+    },
+    {
+      "slug": "field-service",
+      "title": "售后与设备运维协同"
+    },
+    {
+      "slug": "supply-chain",
+      "title": "供应链与订单履约协同"
+    },
+    {
+      "slug": "content-operations",
+      "title": "内容生产与账号运营"
+    },
+    {
+      "slug": "service-operations",
+      "title": "全渠道客服与工单协同"
+    },
+    {
+      "slug": "commerce-operations",
+      "title": "商品运营与多平台上架"
     }
   ]
 }

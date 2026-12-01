@@ -1,0 +1,12 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import StackDiagram from '../components/StackDiagram.astro';
+import Arrow from '../components/Arrow.astro';
+import {capabilities,criteria} from '../data/content';
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+---
+<SiteLayout title="业务能力与一体化架构 — 易方 MODUS" description="从业务流程、产品体验、定制软件到 AI、数据与工程交付，六项能力构成连续责任链；五层能力栈和一体化管控轴支撑运行。">
+  <section id="capabilities" class="page-section wrap"><div class="page-heading"><h1>从业务问题，<br />到系统能力。</h1><p>六项能力不是六个部门，<br />而是一条服务于可运行系统的连续责任链。</p></div><div class="capability-matrix" id="capability-matrix">{capabilities.map((group,i)=><article><p class="section-label">0{i+1} / {group.english}</p><h2>{group.title}</h2><ul>{group.points.map(point=><li>{point}</li>)}</ul></article>)}</div></section>
+  <section id="stack" class="stack-section surface"><div class="stack-detail-heading wrap"><div><p class="section-label">THE MODUS STACK</p><h2>五层能力栈，一条管控轴。</h2></div><p>资源 → 数据 → 知识 → 编排 → 场景。<br />每层可独立验收，治理横向贯穿全栈。</p></div><div class="wrap"><StackDiagram detailed /><p class="stack-service-tiers">咨询诊断 / 场景设计 / 定制建设 / 部署上线 / 运营陪跑 / 能力移交</p></div></section>
+  <section class="criteria-section wrap"><div class="section-topline"><div><p class="section-label">SCENE CRITERIA</p><h2>不是所有业务流，都值得上 AI。</h2><p class="section-intro">先给判断，再给方案。六个条件同时满足，才进入实施清单。</p></div></div><div class="criteria-grid">{criteria.map((item,i)=><div><span class="step-number">0{i+1}</span><h3>{item.title}</h3><p>{item.text}</p></div>)}</div><a class="button button-dark" href={`${base}cases/`}>探索场景案例 <Arrow /></a></section>
+</SiteLayout>

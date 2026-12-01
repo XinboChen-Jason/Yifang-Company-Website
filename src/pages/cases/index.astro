@@ -1,0 +1,10 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ScenarioCards from '../../components/ScenarioCards.astro';
+import {categories} from '../../data/scenarios';
+---
+<SiteLayout title="场景案例 — 易方 MODUS" description="十个高频场景，一套交付方法。了解工业知识、排产、园区、企业经营、服务与运营场景的痛点、交付链路和验收口径。">
+  <section id="cases" class="case-library wrap" aria-labelledby="library-title"><div class="page-heading"><h1 id="library-title">十个高频场景，<br />一套交付方法。</h1><p>从典型痛点出发，<br />明确交付链路、人工复核与验收口径。</p></div><p class="library-note">场景案例：典型痛点、交付链路与验收口径</p>
+    <div class="case-filters" data-case-filters role="group" aria-label="筛选案例场景" hidden>{categories.map((category,i)=><button type="button" data-filter={category} aria-pressed={i===0?'true':'false'}>{category}{i===0&&<span>10</span>}</button>)}</div><p class="result-count" data-result-count aria-live="polite">10 个场景</p><ScenarioCards filterable />
+  </section>
+</SiteLayout>

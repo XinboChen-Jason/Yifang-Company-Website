@@ -1,0 +1,12 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import DeliverySteps from '../components/DeliverySteps.astro';
+import Arrow from '../components/Arrow.astro';
+import {engagement,disciplines} from '../data/content';
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+---
+<SiteLayout title="合作方式与交付流程 — 易方 MODUS" description="从业务诊断、场景定义到建设、上线与运营，六步闭环。按企业阶段选择场景试点、场景包、企业专属系统或长期陪跑。">
+  <section id="approach" class="page-section wrap"><div class="page-heading"><h1>从业务现场，<br />到生产运行。</h1><p>不先给方案，先给判断。<br />每一步都有交付物与阶段关口。</p></div><DeliverySteps detailed /><div class="roles-grid"><div><h2>定义 / DISCOVER</h2><p>把模糊诉求转成可核验的场景定义与验收指标。</p></div><div><h2>构建 / BUILD</h2><p>原型、系统、智能体与连接器同步推进，评测与异常兜底随代码一起交付。</p></div><div><h2>运行 / RUN</h2><p>灰度上线、对照验证、监控迭代，最终把运行能力交回客户团队。</p></div></div></section>
+  <section class="engagement-section surface"><div class="wrap"><h2>按企业所处阶段，选择进入方式。</h2><p class="section-intro">从单点验证到全公司系统，共享同一套能力栈与治理标准。</p><div class="engagement-grid">{engagement.map((item,i)=><article><p class="section-label">0{i+1} / {item.english}</p><h3>{item.title}</h3><ul>{item.points.map(point=><li>{point}</li>)}</ul><p class="fit-label">适用：{item.fit}</p></article>)}</div><div class="ownership-note"><h3>客户始终握有主动权</h3><p>数据主权、业务决策权、最终验收权归客户；不绑定单一服务商，不制造迁移壁垒。</p></div></div></section>
+  <section id="discipline" class="discipline-section wrap"><p class="section-label">TRUST & DELIVERY</p><h2>专业，体现在可被检验的细节里。</h2><p class="section-intro">不夸大、不编造、不制造依赖。全流程可追溯，做经得起检验的数字化伙伴。</p><div class="discipline-list">{disciplines.map((item,i)=><details class="smooth-details"><summary><span class="number">0{i+1}</span>{item.title}<span class="plus-icon" aria-hidden="true"></span></summary><div class="details-panel"><p>{item.text}</p></div></details>)}</div><a class="inline-link" href={`${base}about/#team`}>了解核心团队 <Arrow /></a></section>
+</SiteLayout>

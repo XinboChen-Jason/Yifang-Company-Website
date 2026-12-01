@@ -1,110 +1,67 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
-import { resolve, extname, relative } from 'node:path';
-import { createHash } from 'node:crypto';
-
-const contract = JSON.parse(await readFile(new URL('./contract.json', import.meta.url), 'utf8'));
-const root = resolve('dist');
-const html = await readFile(resolve(root, 'index.html'), 'utf8');
-const plain = s => s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-const body = plain(html);
-const compact = body.replace(/\s/g, '');
-async function files(dir) {
-  const result = [];
-  for (const item of await readdir(dir, { withFileTypes: true })) {
-    const path = resolve(dir, item.name);
-    if (item.isDirectory()) result.push(...await files(path));
-    else result.push(path);
-  }
-  return result;
-}
-
-test('approved company identity and legal footer are present', () => {
-  assert.match(html, /<title[^>]*>[^<]*易方/);
-  assert.ok(body.includes(contract.brand));
-  assert.ok(body.includes(contract.legalEntity));
-  assert.ok(compact.includes(contract.slogan.replace(/\s/g, '')));
-  assert.ok(body.includes(contract.englishSlogan));
-  assert.ok(/<footer\b/i.test(html), 'Legal identity must be in an actual footer.');
+import {readFile,readdir} from 'node:fs/promises';
+import {resolve,relative,extname} from 'node:path';
+import {createHash} from 'node:crypto';
+const contract=JSON.parse(await readFile(new URL('./contract.json',import.meta.url),'utf8'));
+const root=resolve('dist');
+async function files(dir){const result=[];for(const entry of await readdir(dir,{withFileTypes:true})){const path=resolve(dir,entry.name);if(entry.isDirectory())result.push(...await files(path));else result.push(path);}return result;}
+const output=await files(root);
+const pages=new Map(await Promise.all(output.filter(p=>extname(p)==='.html').map(async path=>[relative(root,path).replaceAll('\\','/'),await readFile(path,'utf8')])));
+const home=pages.get('index.html');
+const plain=s=>s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+test('all fifteen pages have Chinese semantic content and unique identity',()=>{
+ assert.equal(pages.size,15);
+ for(const [path,html]of pages){assert.match(html,/<html[^>]+lang="zh-CN"/);assert.match(html,/<title[^>]*>[^<]*易方/);assert.equal((html.match(/<h1\b/g)||[]).length,1,path);for(const tag of ['header','main','footer'])assert.match(html,new RegExp('<'+tag+'\\b'));assert.match(html,/<link[^>]+rel="canonical"/);assert.ok(plain(html).length>400);assert.doesNotMatch(html,/<iframe\b|<form\b/i);}
 });
-
-test('six approved capability families and twenty four services are rendered', () => {
-  assert.equal(contract.capabilities.length, 6);
-  assert.equal(contract.capabilities.flatMap(x => x.points).length, 24);
-  for (const group of contract.capabilities) {
-    assert.ok(body.includes(group.title), 'Missing family: ' + group.title);
-    for (const point of group.points) assert.ok(body.includes(point), 'Missing service: ' + point);
-  }
+test('hero uses the new source proposition and responsive photographs',()=>{
+ const hero=home.match(/<section\b[^>]*id="home"[^>]*>([\s\S]*?)<\/section>/)[1];
+ assert.ok(plain(hero).replaceAll(' ','').includes(contract.slogan));assert.ok(plain(hero).includes('探索场景案例'));assert.ok(plain(hero).includes('了解一体化能力'));
+ assert.match(hero,/hero-mobile/);assert.match(hero,/fetchpriority="high"/);assert.match(hero,/media="\(max-width:767px\)"/);assert.doesNotMatch(hero,/SYSTEM MAP|spatial-sculpture|从问题，到可运行的系统/);
 });
-
-test('navigation is Chinese and each approved section has an anchor target', () => {
-  const navs = [...html.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/gi)];
-  assert.ok(navs.length, 'A semantic navigation is required.');
-  const navigationText = plain(navs.map(x => x[1]).join(' '));
-  for (const item of contract.navigation) {
-    assert.ok(navigationText.includes(item.label), 'Missing navigation: ' + item.label);
-    assert.ok(new RegExp('id=["\u0027]' + item.id + '["\u0027]').test(html), 'Missing target: ' + item.id);
+test('all Chinese navigation destinations are retained without fake language controls',()=>{
+ for(const [path,html] of pages){
+  const nav=html.match(/<nav\b[^>]*id="main-navigation"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  const links=[...nav.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(links.map(link=>plain(link[2])),contract.navigation.map(item=>item.label),path);
+  for(const [index,item] of contract.navigation.entries()){
+   const expected=item.path.startsWith('#')&&path==='index.html'?item.path:contract.basePath+item.path;
+   assert.ok(links[index][1].includes('href="'+expected+'"'),path+' '+item.label);
   }
-  assert.doesNotMatch(navigationText, /CAPABILITIES|APPROACH|ABOUT|CONTACT|SYSTEM MAP/i);
-  assert.doesNotMatch(navigationText, /关于易方|联系信息/);
-  for (const id of ['about', 'contact']) assert.ok(new RegExp('<section\\b[^>]*id=["\u0027]' + id + '["\u0027]').test(html), 'Both footer sections must remain present.');
+  assert.doesNotMatch(plain(nav),/APPROACH|CONTACT|CAPABILITIES|EN|中文/);
+ }
+ const about=pages.get('about/index.html');assert.ok(about);assert.match(about,/<a[^>]+href="[^"]*\/about\/"[^>]+aria-current="page"/);
 });
-
-test('hero has brand proposition without a duplicate method panel', () => {
-  const hero = html.match(/<section\b[^>]*id=["\u0027]home["\u0027][^>]*>([\s\S]*?)<\/section>/i);
-  assert.ok(hero, 'Hero section id="home" required.');
-  const text = plain(hero[1]);
-  assert.ok(text.replace(/\s/g, '').includes(contract.slogan.replace(/\s/g, '')));
-  assert.doesNotMatch(text, /SYSTEM MAP|方法示意|业务输入|系统结构/);
-  assert.doesNotMatch(text, /拆问题[\s\S]*建结构[\s\S]*交付并运行/);
-  assert.equal((compact.match(/从问题，到可运行的系统/g) || []).length, 1);
+test('all six capability families and twenty-four services come from the PDF',()=>{
+ const html=plain(pages.get('capabilities/index.html'));assert.equal(contract.capabilities.length,6);assert.equal(contract.capabilities.flatMap(g=>g.points).length,24);
+ for(const group of contract.capabilities){assert.ok(html.includes(group.title));for(const point of group.points)assert.ok(html.includes(point),point);}
+ for(const layer of ['场景与岗位应用','智能体编排与协同','模型与知识能力','数据与系统集成','基础设施与部署'])assert.ok(html.includes(layer));
 });
-
-test('contact stays private and owner-approved identities are confined to TEAM', async () => {
-  assert.ok(body.includes(contract.contactPlaceholder));
-  assert.doesNotMatch(html, /(?:href|src)=["\u0027](?:mailto:|tel:)|微信二维码/i);
-  // The owner explicitly requested the named TEAM section on 2026-11-25.
-  // All original private hashes still apply outside that exact section;
-  // only these two named identities are exempt inside it, never contacts.
-  const team = html.match(/<section\b[^>]*id=["\u0027]team["\u0027][^>]*>([\s\S]*?)<\/section>/i);
-  assert.ok(team, 'The approved team information requires its own section.');
-  const publicHashes = new Set(contract.team.map(member => createHash('sha256').update(member.name).digest('hex')));
-  for (const member of contract.team) {
-    for (const value of [member.name, member.position, member.role]) assert.ok(plain(team[1]).includes(value));
-  }
-  assert.doesNotMatch(html.replace(team[0], ''), /创始人|FOUNDER/i);
-  for (const file of await files(root)) {
-    if (!['.html', '.js', '.css', '.json', '.svg', '.txt', '.xml'].includes(extname(file).toLowerCase())) continue;
-    const content = await readFile(file, 'utf8');
-    for (const forbidden of contract.privateIdentityHashes) {
-      const scanned = file === resolve(root, 'index.html') && publicHashes.has(forbidden.sha256) ? content.replace(team[0], '') : content;
-      for (let i = 0; i <= scanned.length - forbidden.length; i++) {
-        if (createHash('sha256').update(scanned.slice(i, i + forbidden.length)).digest('hex') === forbidden.sha256)
-          assert.fail('Private identity emitted in: ' + relative(root, file));
-      }
-    }
-  }
+test('all ten scenario stories have their own deliverables, metrics and judgment boundaries',()=>{
+ const list=pages.get('cases/index.html');assert.equal((list.match(/class="scenario-card"/g)||[]).length,10);
+ for(const item of contract.scenarios){assert.ok(plain(list).includes(item.title));const html=pages.get('cases/'+item.slug+'/index.html');assert.ok(html,item.slug);assert.ok(plain(html).includes(item.title));for(const phrase of ['交付链路','交付物与验收口径','验收关注','清晰的判断','关联能力层','AI 生成场景示意'])assert.ok(plain(html).includes(phrase),item.slug+phrase);assert.equal((html.match(/class="output-number"/g)||[]).length,4);}
+ assert.ok(!pages.has('cases/global-trade/index.html'));assert.doesNotMatch([...pages.values()].map(plain).join(' '),/提升\s*\d+%|降低\s*\d+%|客户评价|合作伙伴标志/);
 });
-
-test('meaningful site content exists in HTML without client rendering', () => {
-  for (const value of ['业务能力', '合作方式', '联系我们', '联系信息', contract.legalEntity]) assert.ok(body.includes(value));
-  assert.ok(body.length > 400, 'Core company content must be present before JavaScript.');
-  assert.doesNotMatch(html, /<iframe\b|<form\b/i, 'No unapproved embeds or data collection.');
+test('six delivery stages and four cooperation modes are explicit',()=>{
+ const html=plain(pages.get('approach/index.html'));
+ for(const title of ['业务诊断','场景定义','方案与原型','建设与集成','上线验证','运营与演进','场景试点','场景包','企业专属系统','长期陪跑'])assert.ok(html.includes(title));
+ for(const phrase of ['指标先于开发','评测集与回归','人工复核与权限边界','全链路留痕','数据主权','诚实的能力边界'])assert.ok(html.includes(phrase));
 });
-
-test('static output contains only website assets and subpath local references', async () => {
-  const all = await files(root);
-  for (const file of all) {
-    const path = relative(root, file).replaceAll('\\', '/');
-    assert.doesNotMatch(path, /(?:^|\/)(?:private|inbox|materials|runs|\.runtime|node_modules|\.git)(?:\/|$)/i);
-    assert.doesNotMatch(path, /\.(?:zip|pdf|docx|pptx|xlsx|pem|key)$/i);
-    assert.doesNotMatch(path, /二维码|名片|创始人|探索过程/);
-  }
-  for (const match of html.matchAll(/(?:src|href)=["\u0027]([^"\u0027]+)["\u0027]/g)) {
-    const value = match[1];
-    if (value.startsWith('/') && !value.startsWith('//'))
-      assert.ok(value.startsWith(contract.basePath), 'Local reference escapes Pages subpath: ' + value);
-    assert.doesNotMatch(value, /^https?:\/\/(?:fonts\.googleapis|fonts\.gstatic|unpkg|cdn\.jsdelivr)\./i);
-  }
+test('private contacts remain absent and biographies appear only on the About page',async()=>{
+ const about=pages.get('about/index.html'),team=about.match(/<section\b[^>]*id="team"[^>]*>([\s\S]*?)<\/section>/);assert.ok(team);assert.doesNotMatch(home,/id="team"|class="team-member"/);const approved=new Set(contract.team.map(m=>createHash('sha256').update(m.name).digest('hex')));
+ for(const member of contract.team)for(const value of [member.name,member.position,member.role])assert.ok(plain(team[1]).includes(value));
+ for(const [path,html]of pages){assert.ok(plain(html).includes(contract.contactPlaceholder));assert.doesNotMatch(html,/(?:href|src)="(?:mailto:|tel:)|微信二维码/i);if(path!=='about/index.html'){assert.doesNotMatch(plain(html),/创始人/);for(const member of contract.team)assert.ok(!plain(html).includes(member.name),path);}}
+ for(const file of output){if(!['.html','.js','.css','.json','.svg','.txt','.xml'].includes(extname(file)))continue;const content=await readFile(file,'utf8');for(const forbidden of contract.privateIdentityHashes){const scanned=file===resolve(root,'about/index.html')&&approved.has(forbidden.sha256)?content.replace(team[0],''):content;for(let i=0;i<=scanned.length-forbidden.length;i++)if(createHash('sha256').update(scanned.slice(i,i+forbidden.length)).digest('hex')===forbidden.sha256)assert.fail('Private identity emitted: '+relative(root,file));}}
+});
+test('company and team entry points resolve to the dedicated About page',()=>{
+ const about=pages.get('about/index.html');for(const text of ['面向企业的数字化与 AI 交付服务商','MODUS，拉丁语中的','认识核心团队'])assert.ok(plain(about).includes(text),text);assert.equal((about.match(/COMMITMENT/g)||[]).length,3);
+ assert.match(home,/href="[^"]*\/about\/">了解易方/);assert.match(home,/href="[^"]*\/about\/#team">认识核心团队/);assert.match(pages.get('approach/index.html'),/href="[^"]*\/about\/#team">了解核心团队/);
+ for(const [route,html]of pages)assert.doesNotMatch(html,/href="\/Yifang-Company-Website\/#team"/,route);
+});
+test('every local link and anchor resolves inside the static project subpath',async()=>{
+ const origin='https://xinbochen-jason.github.io';
+ for(const [route,html]of pages){for(const [,reference]of html.matchAll(/(?:src|href)="([^"]+)"/g)){if(reference.startsWith('data:'))continue;const url=new URL(reference.replaceAll('&amp;','&'),origin+contract.basePath+route.replace(/index\.html$/,''));if(url.origin!==origin)continue;assert.ok(url.pathname.startsWith(contract.basePath),reference);const file=resolve(root,decodeURIComponent(url.pathname.slice(contract.basePath.length)),url.pathname.endsWith('/')?'index.html':'');const target=await readFile(file);if(url.hash)assert.ok(target.toString('utf8').includes('id="'+decodeURIComponent(url.hash.slice(1))+'"'),route+' '+reference);}}
+});
+test('build output has no original PDFs, raw materials or private execution records',()=>{
+ for(const file of output){const path=relative(root,file).replaceAll('\\','/');assert.doesNotMatch(path,/(?:^|\/)(?:private|inbox|materials|runs|\.runtime|node_modules|\.git)(?:\/|$)/i);assert.doesNotMatch(path,/\.(?:zip|pdf|docx|pptx|xlsx|pem|key)$/i);assert.doesNotMatch(path,/二维码|名片|创始人|探索过程/);}
 });

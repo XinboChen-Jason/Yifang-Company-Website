@@ -1,0 +1,45 @@
+<script>
+  const menu=document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav=document.querySelector<HTMLElement>('#main-navigation');
+  if(menu&&nav){
+    menu.hidden=false;document.documentElement.classList.add('menu-ready');
+    const close=(focus=false)=>{menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','打开导航菜单');if(focus)menu.focus();};
+    menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'关闭导航菜单':'打开导航菜单');});
+    nav.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('a'))close();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true')close(true);});
+    document.addEventListener('click',e=>{if(e.target instanceof Node&&!nav.contains(e.target)&&!menu.contains(e.target))close();});
+    document.addEventListener('focusin',e=>{if(e.target instanceof Node&&!nav.contains(e.target)&&!menu.contains(e.target))close();});
+    matchMedia('(min-width:900px)').addEventListener('change',()=>close());
+  }
+  const filters=document.querySelector<HTMLElement>('[data-case-filters]');
+  if(filters){
+    filters.hidden=false;
+    const buttons=[...filters.querySelectorAll<HTMLButtonElement>('button')];
+    const cards=[...document.querySelectorAll<HTMLElement>('.scenario-card[data-category]')];
+    const counter=document.querySelector<HTMLElement>('[data-result-count]');
+    const select=(category:string,write=false)=>{
+      const valid=buttons.some(button=>button.dataset.filter===category)?category:'全部场景';
+      let count=0;
+      for(const card of cards){card.hidden=valid!=='全部场景'&&card.dataset.category!==valid;if(!card.hidden)count++;}
+      for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.filter===valid));
+      if(counter)counter.textContent=`${count} 个场景`;
+      if(write){const url=new URL(location.href);if(valid==='全部场景')url.searchParams.delete('category');else url.searchParams.set('category',valid);history.pushState({},'',url);}
+    };
+    filters.addEventListener('click',e=>{if(e.target instanceof Element){const button=e.target.closest<HTMLButtonElement>('button[data-filter]');if(button)select(button.dataset.filter!,true);}});
+    const restore=()=>select(new URL(location.href).searchParams.get('category')||'全部场景');
+    restore();window.addEventListener('popstate',restore);
+  }
+  document.querySelectorAll<HTMLDetailsElement>('.smooth-details').forEach(details=>{
+    const summary=details.querySelector('summary'),panel=details.querySelector<HTMLElement>('.details-panel');
+    if(!summary||!panel)return;
+    let animation:Animation|undefined;let expanded=details.open;
+    summary.addEventListener('click',e=>{
+      if(matchMedia('(prefers-reduced-motion:reduce)').matches||!panel.animate)return;
+      e.preventDefault();const from=details.open?panel.getBoundingClientRect().height:0;animation?.cancel();expanded=!expanded;details.open=true;panel.inert=!expanded;
+      animation=panel.animate([{height:`${from}px`,opacity:from===0?0:1},{height:`${expanded?panel.scrollHeight:0}px`,opacity:expanded?1:0}],{duration:expanded?420:300,easing:'cubic-bezier(.22,1,.36,1)'});
+      const current=animation;current.onfinish=()=>{if(animation!==current)return;details.open=expanded;animation=undefined;};
+    });
+  });
+  const top=document.querySelector<HTMLElement>('.back-top');
+  if(top){const update=()=>top.classList.toggle('is-visible',scrollY>650);update();addEventListener('scroll',update,{passive:true});top.addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});document.querySelector<HTMLAnchorElement>('.site-header .brand')?.focus({preventScroll:true});});}
+</script>

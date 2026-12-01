@@ -1,0 +1,11 @@
+---
+import {scenarios,type Scenario} from '../data/scenarios';
+import Photo from './Photo.astro';
+import Arrow from './Arrow.astro';
+interface Props {items?:readonly Scenario[]; filterable?:boolean;}
+const {items=scenarios,filterable=false}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+---
+<div class="scenario-grid">{items.map(item=><article class="scenario-card" data-category={filterable?item.category:undefined}>
+  <a href={`${base}cases/${item.slug}/`} class="scenario-card-link"><div class="scenario-photo"><Photo kind={item.image} sizes="(max-width:767px) calc(100vw - 48px), (max-width:1100px) calc((100vw - 112px) / 2), 420px" /></div><p class="card-category">{item.number}<span>{item.category}</span></p><h3>{item.title}</h3><p class="card-summary">{item.summary}</p><span class="inline-link">查看场景 <Arrow /></span></a>
+</article>)}</div>

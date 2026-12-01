@@ -1,34 +1,37 @@
-# 易方 / MODUS 企业官网
+# 易方 MODUS 企业官网
 
-当前交付为视觉 v3 的静态首版：中文导航、原创空间雕塑、六组业务能力与 24 项服务、合作方式，以及连续深色的关于、联系与法律页尾。联系方式保留“联系方式即将更新”，无表单、统计或外部访客服务。
+2026-12-01 重做版本：以企业介绍与案例 PDF 为内容基准，采用照片首屏、蓝白与深蓝配色、交错图文、固定中文导航和静态场景详情。视觉参考 [aiBest](https://www.aibest.cn/zh)，不复用其代码、图片、商标或业务文案。
+
+包含首页、关于易方、业务能力、合作方式、场景目录及十篇详情，共 15 页。关于页集中展示企业定位、方法理念、三条承诺与团队履历；首页保留摘要入口。案例为 PDF 的场景 playbook，解释痛点、交付链路与验收口径，不声称真实客户成绩。联系方式继续占位；没有业务表单、统计、远程字体或外部访客依赖。图片由 Image Gen 生成，标明为场景示意。
 
 ## 本地运行
 
-使用 Node.js 24.19.0 和随附 npm。在仓库根目录执行：
+要求 Node.js 24.19.0。固定 Astro 7.4.7、TypeScript 5.9.3，沿用既有依赖与 lockfile。
 
 ```powershell
 npm ci --ignore-scripts --no-audit --no-fund
-npm run dev -- --host 127.0.0.1
+npm run verify:build
+npm run preview -- --host 127.0.0.1 --port 4323
 ```
 
-打开终端显示的地址并加 `/Yifang-Company-Website/`。框架固定为 Astro 7.4.7，类型检查使用 @astrojs/check 0.9.10、TypeScript 5.9.3；浏览器检查使用 playwright-core 1.64.1 和现有 Chrome，不下载浏览器。lockfile 固定传递依赖。安装不执行依赖生命周期脚本。
+打开 `http://127.0.0.1:4323/Yifang-Company-Website/`。使用构建预览核对实际子路径。`dist/` 不提交。
 
-## 文件位置
+## 内容与结构
 
-| 文件 | 用途 |
+| 路径 | 用途 |
 | --- | --- |
-| `src/data/site.ts` | 全部公开业务文案、导航、六组服务 |
-| `src/pages/index.astro` | 语义化静态页面及菜单增强 |
-| `src/styles/global.css` | 手机 / 平板 / 桌面布局、动效与回退 |
-| `src/assets/spatial-sculpture.png` | 经确认的原始透明雕塑；Astro 构建响应式 AVIF/WebP |
-| `public/brand/` | 经确认的原样 SVG 标志与横向锁合 |
-| `public/fonts/` | 本地文字子集及完整 OFL 授权 |
-| `docs/font-assets.json` | 固定字体来源、原始及子集 SHA-256 |
-| `.github/workflows/preview.yml` | 仅手动触发的构建与可选 Pages 发布 |
+| `src/data/content.ts` | 企业介绍、六项能力、五层架构、交付、团队 |
+| `src/data/scenarios.ts` | PDF 的十个场景、适配行业、交付物、指标与判断边界 |
+| `src/data/media.ts` | 图片映射与替代文字 |
+| `src/pages/` | 首页、关于易方与团队、能力、合作方式、场景列表及预生成详情 |
+| `src/components/` | 导航、页尾、图片、架构、流程、场景卡片和渐进交互 |
+| `src/styles/theme.css` | 蓝白设计系统、响应布局、状态与减少动态效果 |
+| `src/assets/modus-2026/` | 九张已优化图片，含独立手机首屏构图 |
+| `docs/generated-assets.json` | 图片来源、提示词、实际尺寸、字节数、哈希和 alt |
+| `docs/font-assets.json` | 固定字体来源、授权、字集与哈希 |
+| `.github/workflows/preview.yml` | 保持手动触发；新分支推送不会发布 |
 
-## 验证与交付
-
-按顺序执行受保护检查，不得修改验收标准来解决实现失败：
+## 验证
 
 ```powershell
 npm run verify:build
@@ -38,10 +41,8 @@ npm run verify:fallbacks
 npm run verify:bundle
 ```
 
-浏览器默认使用 `C:/Program Files/Google/Chrome/Application/chrome.exe`；其他环境通过 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定现有 Chrome。截图与报告写入仓库外的 `../runs/validation/`。浏览器覆盖 320/360/375/390/430/768/1366/1440 宽度及无脚本、减少动态效果、字体失败。预算为压缩 JS ≤40 KiB、首次编码资源 ≤700 KiB。
+验收覆盖 15 个静态页面、完整本地链接、PDF 的 6 组/24 项能力和 10 个场景、团队仅在关于页展示、联系方式隐私、8 种视口、菜单、筛选和 URL 恢复、场景往返、合作方式展开/收起，以及首页/导航/页尾/合作方式进入关于与团队的完整路径。回退覆盖无脚本、减少动态效果与字体失败。手机视口模拟不代表 iOS、Android 或微信真机验证。
 
-正文在构建时生成 HTML，菜单脚本失效时显示直接链接；减少动态效果时雕塑静止。字体失败使用系统字体。访客资源全部自托管。每次修改后检查真实截图，结构检查不替代视觉复核。
+受保护资源预算仍为首次编码资源 ≤700 KiB、压缩 JS ≤40 KiB；JS 预算包含内联脚本。截图与证据仅写入产品 Git 外的 `../runs/`。源码可以公开，原始 PDF、私人素材、授权与执行记录不可加入本仓库。
 
-维护步骤见 [文案更新](docs/CONTENT-UPDATES.md)，本地及未来授权预览见 [预览与回退](docs/PREVIEW.md)，资源授权见 [第三方说明](THIRD_PARTY_NOTICES.md)。原始需求、审批、私有素材包、联系方式及执行记录不得加入此仓库。
-
-本地检查和代码提交仅是技术候选证据。发布、源码可见性变更、费用及最终验收均须各自授权；尚需真实预览后的 iOS / Android 微信真机测试。LCP ≤2.5s、INP ≤200ms、CLS ≤0.1 为目标，本地测试不能证明线上实测结果。
+负责人已授权将 `redesign/20261201-pdf-aibest` 合并到 `main`，通过既有手动工作流发布到 GitHub Pages。实际部署状态与对应提交以 GitHub Actions 运行结果为准。内容更新见 [维护说明](docs/CONTENT-UPDATES.md)，发布边界见 [预览与回退](docs/PREVIEW.md)，来源与授权见 [第三方说明](THIRD_PARTY_NOTICES.md)。

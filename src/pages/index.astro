@@ -1,258 +1,30 @@
 ---
-import { Picture } from 'astro:assets';
-import sculpture from '../assets/spatial-sculpture.png';
-import { site, capabilities } from '../data/site';
-import '../styles/global.css';
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const icons = [
-  'M3 21V9h18v12M3 15h18M11 9V3h10v6M11 15v6',
-  'M3 3h18v18H3zM3 9h18M10 9v12M16 15h2',
-  'M8 4 2 12l6 8M16 4l6 8-6 8M14 2l-4 20',
-  'M12 2v20M2 12h20M5 5l14 14M5 19 19 5',
-  'M2 3h7v7H2zM15 14h7v7h-7zM9 6h8v8M5 10v7h10',
-  'M3 3v7h7M3 10a9 9 0 1 1 2 9M12 4v8l5 3',
-];
+import {getImage} from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Photo from '../components/Photo.astro';
+import Arrow from '../components/Arrow.astro';
+import ScenarioCards from '../components/ScenarioCards.astro';
+import StackDiagram from '../components/StackDiagram.astro';
+import DeliverySteps from '../components/DeliverySteps.astro';
+import {site} from '../data/content';
+import {scenarios} from '../data/scenarios';
+import {media} from '../data/media';
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+async function source(src:typeof media.hero,widths:number[],format:'avif'|'webp') {return (await Promise.all(widths.map(async width=>{const image=await getImage({src,width,format,quality:78});return `${image.src} ${width}w`;}))).join(', ');}
+const [mobileAvif,mobileWebp,desktopAvif,desktopWebp,fallback]=await Promise.all([source(media.heroMobile,[390,640,900],'avif'),source(media.heroMobile,[390,640,900],'webp'),source(media.hero,[960,1440,1920],'avif'),source(media.hero,[960,1440,1920],'webp'),getImage({src:media.hero,width:1440,format:'webp',quality:78})]);
 ---
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={site.description} />
-    <meta name="theme-color" content="#f2eee4" />
-    <title>{site.title}</title>
-    <link rel="icon" type="image/svg+xml" href={`${base}brand/mark-small.svg`} />
-    <link rel="canonical" href={new URL(base, Astro.site)} />
-  </head>
-  <body>
-    <a class="skip-link" href="#main">跳至主要内容</a>
-    <div class="site-header-shell">
-    <header class="site-header wrap">
-      <a class="brand" href="#home" aria-label="易方 MODUS 首页">
-        <img src={`${base}brand/lockup-ink.svg`} width="420" height="120" alt="易方 MODUS" />
-      </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" hidden>
-        菜单 <span class="menu-lines" aria-hidden="true"></span>
-      </button>
-      <nav id="main-navigation" aria-label="主导航">
-        {site.navigation.map(item => <a href={`#${item.id}`}>{item.label}</a>)}
-      </nav>
-    </header>
-    </div>
-    <main id="main" tabindex="-1">
-      <section id="home" class="hero" aria-labelledby="hero-title">
-        <div class="hero-content wrap">
-          <div class="hero-copy">
-            <p class="eyebrow hero-label">{site.englishSlogan}</p>
-            <h1 id="hero-title" aria-label={site.slogan}>{site.hero.lines.map(line => <span>{line}</span>)}</h1>
-            <p class="hero-intro">{site.hero.intro.map(line => <span>{line}</span>)}</p>
-            <a class="hero-cta" href="#capabilities"><span class="arrow" aria-hidden="true">→</span>{site.hero.cta}</a>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <Picture src={sculpture} formats={['avif', 'webp']} fallbackFormat="webp" widths={[320, 480, 640, 800, 1200, 1254]}
-              sizes="(max-width: 359px) min(calc(100vw - 64px), 350px, max(32px, calc(100svh - 480px))), (max-width: 767px) min(calc(100vw - 72px), 350px, max(32px, calc(100svh - 480px))), (max-width: 1100px) min(calc(57.5vw - 73.6px), calc(100svh - 288px)), min(calc(57.5vw - 133.4px), 805px, calc(100svh - 288px))"
-              alt="" loading="eager" fetchpriority="high" />
-          </div>
-          <p class="positioning">{site.positioning}</p>
-          <a class="explore" href="#capabilities">向下探索 <span aria-hidden="true">↓</span></a>
-        </div>
-      </section>
-      <section id="capabilities" class="capabilities wrap" aria-labelledby="capabilities-title">
-        <p class="eyebrow">01 / CAPABILITIES</p>
-        <div class="section-heading">
-          <h2 id="capabilities-title">{site.capabilitiesHeading.map(line => <span>{line}</span>)}</h2>
-          <p class="muted">{site.capabilitiesIntro.map(line => <span>{line}</span>)}</p>
-        </div>
-        <div class="capability-grid">
-          {capabilities.map((group, index) => (
-            <article class="capability" aria-labelledby={`capability-${index}`}>
-              <svg class="capability-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d={icons[index]} /></svg>
-              <div>
-                <p class="number">{String(index + 1).padStart(2, '0')}</p>
-                <h3 id={`capability-${index}`}>{group.title}</h3>
-                <p class="english-label">{group.english}</p>
-                <ul>{group.points.map(point => <li>{point}</li>)}</ul>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section id="approach" class="approach wrap" aria-labelledby="approach-title">
-        <p class="eyebrow">02 / APPROACH</p>
-        <div class="approach-heading">
-          <h2 id="approach-title">{site.approachHeading.split('，').map((part, index) => <span>{part}{index === 0 ? '，' : ''}</span>)}</h2>
-          <p class="approach-intro muted">{site.approachIntro}</p>
-        </div>
-        <div class="approach-path">
-          <svg class="desktop-path" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M9 50C145 0 280 100 425 50S700 0 840 50S1100 100 1200 50" /></svg>
-          <svg class="mobile-path" viewBox="0 0 36 460" preserveAspectRatio="none" aria-hidden="true"><path d="M20 0C-20 155 60 300 20 460" /></svg>
-          <ol>{site.approach.map((step, index) => <li>
-            <div class="step-overview">
-              <p class="number">{String(index + 1).padStart(2, '0')}</p>
-              <h3 id={`approach-step-${index}`}>{step.title}</h3>
-              <p class="muted">{step.lines.map(line => <span>{line}</span>)}</p>
-            </div>
-          </li>)}</ol>
-        </div>
-        <details class="disclosure methodology-disclosure">
-          <summary class="disclosure-trigger" aria-controls="methodology-content">
-            <span class="disclosure-label-closed">了解我们的方法论</span><span class="disclosure-label-open">收起方法论</span>
-            <span class="disclosure-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 12h14" /><path class="disclosure-plus" d="M12 5v14" /></svg></span>
-          </summary>
-          <div id="methodology-content" class="disclosure-panel">
-            <div class="disclosure-content methodology-grid">
-              {site.approach.map((step, index) => <div class="methodology-column" role="group" aria-labelledby={`approach-step-${index}`}>
-                <p class="methodology-stage"><span>{String(index + 1).padStart(2, '0')}</span>{step.title}</p>
-                <div class="step-principles">{step.principles.map(principle => <article class="principle">
-                  <h4>{principle.title}</h4>
-                  <p>{principle.description}</p>
-                </article>)}</div>
-              </div>)}
-            </div>
-          </div>
-        </details>
-      </section>
-      <section id="team" class="team wrap" aria-labelledby="team-title">
-        <p class="eyebrow">03 / TEAM</p>
-        <div class="section-heading team-heading">
-          <h2 id="team-title">{site.team.heading.map(line => <span>{line}</span>)}</h2>
-          <p class="muted">{site.team.intro}</p>
-        </div>
-        <details class="disclosure team-disclosure">
-          <summary class="disclosure-trigger" aria-controls="team-content">
-            <span class="disclosure-label-closed">了解我们的团队</span><span class="disclosure-label-open">收起团队介绍</span>
-            <span class="disclosure-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M5 12h14" /><path class="disclosure-plus" d="M12 5v14" /></svg></span>
-          </summary>
-          <div id="team-content" class="disclosure-panel">
-          <div class="disclosure-content team-members">
-          {site.team.members.map((member, index) => <article class="team-member" aria-labelledby={`member-${index}`}>
-            <div class="member-meta"><p class="number">{String(index + 1).padStart(2, '0')}</p><p class="english-label">{member.english}</p></div>
-            <h3 id={`member-${index}`}>{member.name}<span class="member-position">{member.position}</span></h3>
-            <p class="member-role">{member.role}</p>
-            <div class="member-biography">{member.biography.map(paragraph => <p>{paragraph}</p>)}</div>
-          </article>)}
-          </div>
-          </div>
-        </details>
-      </section>
-      <div class="dark-region">
-        <div class="bottom-grid wrap">
-          <section id="about" aria-labelledby="about-title">
-            <p class="eyebrow">04 / ABOUT MODUS</p>
-            <h2 id="about-title">{site.aboutHeading}</h2>
-            <p class="about-copy">{site.about.map(line => <span>{line}</span>)}</p>
-          </section>
-          <section id="contact" aria-labelledby="contact-title">
-            <p class="eyebrow">05 / CONTACT</p>
-            <h2 id="contact-title">联系信息</h2>
-            <p>{site.contactPlaceholder}</p>
-          </section>
-        </div>
-        <footer class="site-footer wrap">
-          <a class="brand" href="#home" aria-label="易方 MODUS 返回首页"><img src={`${base}brand/lockup-reversed.svg`} width="420" height="120" alt="易方 MODUS" /></a>
-          <div class="footer-line"><p>{site.legalEntity}<span aria-hidden="true"> · </span>{site.brand}</p><p class="english-label">{site.englishSlogan}</p></div>
-        </footer>
-      </div>
-    </main>
-    <script>
-      const disclosures = new Map<HTMLDetailsElement, { setExpanded: (expanded: boolean) => void; finish: () => void }>();
-      // Native details remains usable without JavaScript. Enhance only the
-      // transition, measuring actual content instead of imposing a max-height.
-      document.querySelectorAll<HTMLDetailsElement>('.disclosure').forEach(details => {
-        const trigger = details.querySelector<HTMLElement>('summary');
-        const panel = details.querySelector<HTMLElement>('.disclosure-panel');
-        const content = details.querySelector<HTMLElement>('.disclosure-content');
-        if (!trigger || !panel || !content) return;
-        let expanded = details.open;
-        let heightAnimation: Animation | undefined;
-        let contentAnimation: Animation | undefined;
-        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-        const setExpanded = (next: boolean) => {
-          if (expanded === next) return;
-          const wasOpen = details.open;
-          const height = wasOpen ? panel.getBoundingClientRect().height : 0;
-          const opacity = wasOpen ? getComputedStyle(content).opacity : '0';
-          const transform = wasOpen ? getComputedStyle(content).transform : 'translateY(8px)';
-          heightAnimation?.cancel();
-          contentAnimation?.cancel();
-          expanded = next;
-          panel.inert = !expanded;
-          if (reducedMotion.matches || !panel.animate) {
-            details.open = expanded;
-            return;
-          }
-          details.open = true;
-          const duration = expanded ? 560 : 400;
-          const easing = expanded ? 'cubic-bezier(.22, 1, .36, 1)' : 'cubic-bezier(.4, 0, .2, 1)';
-          heightAnimation = panel.animate([
-            { height: `${height}px` },
-            { height: `${expanded ? panel.scrollHeight : 0}px` },
-          ], { duration, easing });
-          contentAnimation = content.animate([
-            { opacity, transform },
-            { opacity: expanded ? '1' : '0', transform: expanded ? 'translateY(0)' : 'translateY(6px)' },
-          ], { duration, easing, fill: 'both' });
-          const current = heightAnimation;
-          current.onfinish = () => {
-            if (heightAnimation !== current) return;
-            details.open = expanded;
-            heightAnimation = undefined;
-            contentAnimation?.cancel();
-            contentAnimation = undefined;
-          };
-        };
-        disclosures.set(details, {
-          setExpanded,
-          finish: () => {
-            if (!heightAnimation) return;
-            heightAnimation.cancel();
-            contentAnimation?.cancel();
-            heightAnimation = undefined;
-            contentAnimation = undefined;
-            details.open = expanded;
-          },
-        });
-        trigger.addEventListener('click', event => {
-          event.preventDefault();
-          setExpanded(!expanded);
-        });
-      });
-      const button = document.querySelector<HTMLButtonElement>('.menu-toggle');
-      const nav = document.querySelector<HTMLElement>('#main-navigation');
-      if (button && nav) {
-        button.hidden = false;
-        document.documentElement.classList.add('menu-ready');
-        const close = (restoreFocus = false) => {
-          button.setAttribute('aria-expanded', 'false');
-          if (restoreFocus) button.focus();
-        };
-        button.addEventListener('click', () => button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true')));
-        nav.addEventListener('click', event => {
-          if (!(event.target instanceof Element)) return;
-          const link = event.target.closest('a');
-          if (!link) return;
-          close();
-          const target = document.querySelector<HTMLElement>(link.hash);
-          const disclosure = target?.querySelector<HTMLDetailsElement>('.disclosure');
-          // Settle earlier sections before native anchor positioning, so a
-          // quick navigation cannot keep moving its destination afterward.
-          for (const [other, controller] of disclosures) {
-            if (other !== disclosure) controller.finish();
-          }
-          if (disclosure) disclosures.get(disclosure)?.setExpanded(true);
-          if (target) { target.tabIndex = -1; target.focus({ preventScroll: true }); }
-        });
-        document.addEventListener('keydown', event => {
-          if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') close(true);
-        });
-        document.addEventListener('click', event => {
-          if (event.target instanceof Node && !nav.contains(event.target) && !button.contains(event.target)) close();
-        });
-        document.addEventListener('focusin', event => {
-          if (event.target instanceof Node && !nav.contains(event.target) && !button.contains(event.target)) close();
-        });
-        matchMedia('(min-width: 768px)').addEventListener('change', () => close());
-      }
-    </script>
-  </body>
-</html>
+<SiteLayout>
+  <section id="home" class="hero" aria-labelledby="hero-title">
+    <picture class="hero-media" aria-hidden="true"><source media="(max-width:767px)" type="image/avif" srcset={mobileAvif} sizes="100vw" /><source media="(max-width:767px)" type="image/webp" srcset={mobileWebp} sizes="100vw" /><source type="image/avif" srcset={desktopAvif} sizes="100vw" /><source type="image/webp" srcset={desktopWebp} sizes="100vw" /><img src={fallback.src} width="1920" height="1080" alt="" loading="eager" fetchpriority="high" /></picture>
+    <div class="hero-content wrap"><p class="hero-label">{site.hero.label}</p><h1 id="hero-title" aria-label={site.slogan}><span>把复杂，</span><span>做成可运行<span class="mobile-break"></span>的系统。</span></h1><p class="hero-intro"><span>从业务现场出发，为每一家企业重新梳理流程，</span><span>再把流程建成可持续运行、可验收、可演进的系统。</span></p><div class="hero-actions"><a class="button button-white" href={`${base}cases/`}>探索场景案例 <Arrow /></a><a class="hero-secondary" href={`${base}capabilities/`}>了解一体化能力</a></div></div>
+  </section>
+  <div class="commitment-band"><div class="commitment-grid wrap">{site.commitments.map(item=><div><h2>{item.title}</h2><p>{item.description}</p></div>)}</div></div>
+  <section id="capabilities" class="service-section surface" aria-labelledby="capabilities-title"><div class="wrap"><h2 id="capabilities-title">从业务问题，<br class="mobile-only" />到系统能力。</h2>
+    <div class="service-row"><div class="service-copy"><p class="section-label">01 / ENTERPRISE AI</p><h3>企业 AI 与智能体</h3><p>从企业知识库到岗位智能体，让 AI 进入真实业务流程。</p><ul class="service-points"><li>企业知识库与智能检索</li><li>智能体编排与协同</li><li>人工复核与权限边界</li></ul><a class="inline-link" href={`${base}capabilities/#capability-matrix`}>了解业务能力 <Arrow /></a></div><div class="service-photo"><Photo kind="knowledge" /></div></div>
+    <div class="service-row reverse"><div class="service-copy"><p class="section-label">02 / CONNECTED SYSTEMS</p><h3>定制软件与数据集成</h3><p>连接流程、软件与数据，接入企业已有系统。</p><ul class="service-points"><li>业务管理与协作系统</li><li>ERP · CRM · OA · MES 连接</li><li>工程交付与持续演进</li></ul><a class="inline-link" href={`${base}capabilities/#stack`}>了解一体化架构 <Arrow /></a></div><div class="service-photo"><Photo kind="infrastructure" /></div></div>
+  </div></section>
+  <section id="cases" class="featured-section wrap" aria-labelledby="cases-title"><div class="section-topline"><div><h2 id="cases-title">十个高频场景，<br class="mobile-only" />一套交付方法。</h2><p class="section-intro">从工业知识到企业经营，以可核对的指标与复核节点收口。</p></div><a class="inline-link" href={`${base}cases/`}>查看全部场景 <Arrow /></a></div><ScenarioCards items={[scenarios[0],scenarios[2],scenarios[3]]} /><p class="section-footnote">场景案例聚焦典型痛点、交付链路与验收口径。</p></section>
+  <section id="stack" class="stack-section surface" aria-labelledby="stack-title"><div class="stack-layout wrap"><div><h2 id="stack-title">五层能力栈，<br />一条管控轴。</h2><p class="section-intro">从基础设施到场景应用，<br />治理从第一天就写进架构。</p><a class="inline-link" href={`${base}capabilities/#stack`}>深入了解能力架构 <Arrow /></a></div><StackDiagram /></div></section>
+  <section id="approach" class="delivery-section wrap" aria-labelledby="delivery-title"><h2 id="delivery-title">从业务现场，<br class="mobile-only" />到生产运行。</h2><p class="section-intro">六步闭环，每一步都有交付物与阶段关口。</p><DeliverySteps /><a class="button button-dark" href={`${base}approach/`}>了解合作方式 <Arrow /></a></section>
+  <section id="about" class="about-section about-summary surface" aria-labelledby="about-title"><div class="wrap"><div class="about-intro"><div><p class="section-label">ABOUT MODUS</p><h2 id="about-title">不止工具，<br />从业务到系统。</h2></div><div><p>{site.about}</p><p class="about-position">业务咨询 × 产品体验 × 定制软件 × AI 智能体 × 工程交付<br />一体化，不拆给多家供应商。</p><div class="about-links"><a class="inline-link" href={`${base}about/`}>了解易方 <Arrow /></a><a class="inline-link" href={`${base}about/#team`}>认识核心团队 <Arrow /></a></div></div></div></div></section>
+</SiteLayout>

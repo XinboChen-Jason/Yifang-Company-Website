@@ -1,0 +1,5 @@
+---
+import {delivery} from '../data/content';
+const {detailed=false}=Astro.props;
+---
+<ol class:list={['delivery-steps',{detailed}]}>{delivery.map((step,i)=><li><span class="step-number">{String(i+1).padStart(2,'0')}</span><span class="step-dot" aria-hidden="true"></span><h3>{step.title}</h3>{detailed&&<p>{step.description}</p>}<p class="step-output">{step.output}</p>{detailed&&<div class="step-gate"><span>G{i+1}</span>{step.gate}</div>}</li>)}</ol>

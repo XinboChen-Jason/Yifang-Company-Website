@@ -1,0 +1,22 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Photo from '../../components/Photo.astro';
+import Arrow from '../../components/Arrow.astro';
+import {scenarios,type Scenario} from '../../data/scenarios';
+export function getStaticPaths(){return scenarios.map((item,index)=>({params:{slug:item.slug},props:{item,index}}));}
+interface Props {item:Scenario;index:number;}
+const {item,index}=Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+const next=scenarios[(index+1)%scenarios.length];
+---
+<SiteLayout title={`${item.title} — 场景案例 — 易方 MODUS`} description={item.summary}>
+  <article class="scenario-detail"><div class="wrap"><nav class="breadcrumbs" aria-label="面包屑"><a href={base}>首页</a><span aria-hidden="true">/</span><a href={`${base}cases/`}>场景案例</a><span aria-hidden="true">/</span><span>{item.title}</span></nav>
+    <header class="scenario-hero"><div><p class="section-label">{item.number} / {item.english}</p><h1>{item.headline.map(line=><span>{line}</span>)}</h1><p class="scenario-intro">{item.summary}</p><ul class="industry-tags" aria-label="适配行业">{item.industries.map(industry=><li>{industry}</li>)}</ul></div><figure><Photo kind={item.image} eager /><figcaption>AI 生成场景示意</figcaption></figure></header>
+    <section class="scenario-problems" aria-label="典型痛点">{item.problems.map(([title,text])=><div><h2>{title}</h2><p>{text}</p></div>)}</section>
+    <section id="workflow" class="scenario-workflow" aria-labelledby="workflow-title"><p class="section-label">DELIVERY WORKFLOW</p><h2 id="workflow-title">交付链路，清晰可见。</h2><ol>{item.flow.map((step,i)=><li><div><span class="step-number">{String(i+1).padStart(2,'0')}</span><h3>{step}</h3></div>{i<3&&<Arrow />}</li>)}</ol></section>
+  </div>
+  <section id="deliverables" class="scenario-output surface" aria-labelledby="output-title"><div class="wrap"><div class="output-heading"><h2 id="output-title">交付物与验收口径</h2><p>先约定做到什么程度，再共同核对结果。</p></div><div class="output-grid">{item.deliverables.map((output,i)=><div><span class="output-number">0{i+1}</span><h3>{output}</h3><p>验收关注</p><strong>{item.metrics[i]}</strong></div>)}</div></div></section>
+  <section class="scenario-boundary wrap" aria-labelledby="boundary-title"><p class="section-label">ENGINEERING JUDGMENT</p><div><h2 id="boundary-title">清晰的判断，<br />是可靠交付的一部分。</h2><div><p>{item.boundary}</p><p class="layer-reference">关联能力层<br /><span>{item.layers}</span></p><a class="inline-link" href={`${base}capabilities/#stack`}>了解一体化能力架构 <Arrow /></a></div></div></section>
+  <div class="story-navigation wrap"><a class="back-link" href={`${base}cases/`}><Arrow direction="left" />全部场景案例</a><a class="next-story" href={`${base}cases/${next.slug}/`}><span>下一个场景 / {next.number}</span><strong>{next.title}</strong><Arrow /></a></div>
+  </article>
+</SiteLayout>

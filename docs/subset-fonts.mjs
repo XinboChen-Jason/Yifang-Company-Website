@@ -1,9 +1,18 @@
 // Run manually only when approved public copy changes. No site text leaves this machine.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import subsetFont from 'subset-font';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const source = await readFile('src/data/site.ts', 'utf8') + await readFile('src/pages/index.astro', 'utf8');
+async function collect(dir) {
+  const chunks = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = dir + '/' + entry.name;
+    if (entry.isDirectory()) chunks.push(await collect(path));
+    else if (/\.(?:ts|astro)$/.test(entry.name)) chunks.push(await readFile(path, 'utf8'));
+  }
+  return chunks.join('\n');
+}
+const source = await collect('src');
 const ascii = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 /&.,—·→↓';
 const text = [...new Set((source.match(/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/gu) || []).join('') + ascii)].sort().join('');
 const fonts = [
