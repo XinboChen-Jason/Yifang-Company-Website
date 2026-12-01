@@ -45,8 +45,25 @@ try{
   await load('approach/');assert.equal(await page.locator('.delivery-steps>li').count(),6);assert.equal(await page.locator('.engagement-grid article').count(),4);
   const first=page.locator('.smooth-details').first();await first.locator('summary').click();await page.waitForTimeout(470);assert.equal(await first.getAttribute('open'),'');assert.ok(await first.locator('.details-panel').isVisible());await first.locator('summary').click();await page.waitForTimeout(350);assert.equal(await first.getAttribute('open'),null);
   if(variant.reducedMotion==='reduce')assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length),0);
+  await load('');assert.equal(await page.locator('#team').count(),0);
+  const navLinks=page.locator('header nav a');assert.deepEqual(await navLinks.allTextContents().then(labels=>labels.map(label=>label.trim())),contract.navigation.map(item=>item.label));
+  if(variant.width<900&&variant.javaScriptEnabled!==false)await page.locator('.menu-toggle').click();
+  await page.locator('header nav').getByRole('link',{name:'关于易方',exact:true}).click();
+  await page.waitForLoadState('networkidle');assert.ok(page.url().endsWith('/about/'));assert.ok((await page.title()).includes('关于易方'));assert.equal(await page.locator('header nav a[aria-current="page"]').textContent(),'关于易方');
+  assert.equal(await page.locator('.team-member').count(),2);assert.equal(await page.locator('.company-promises article').count(),3);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'About overflow '+variant.name);
+  await page.screenshot({path:resolve(evidence,variant.name+'-about.png')});
+  await page.locator('.company-copy').getByRole('link',{name:'认识核心团队',exact:true}).click();
+  await page.waitForFunction(()=>{const top=document.querySelector('#team').getBoundingClientRect().top,headerBottom=document.querySelector('.site-header-shell').getBoundingClientRect().bottom;return top>=headerBottom-1&&top<headerBottom+160;});
+  const teamBox=await page.locator('#team').boundingBox(),headerBox=await page.locator('.site-header-shell').boundingBox();assert.ok(teamBox.y>=headerBox.height-1,'Team anchor covered by fixed header');
+  await page.locator('#team').screenshot({path:resolve(evidence,variant.name+'-team.png')});
+  await page.locator('#team').getByRole('link',{name:'了解交付纪律',exact:true}).click();assert.ok(page.url().endsWith('/approach/#discipline'));
+  await page.locator('#discipline').getByRole('link',{name:'了解核心团队',exact:true}).click();assert.ok(page.url().endsWith('/about/#team'));
+  await page.locator('.footer-explore').getByRole('link',{name:'关于易方',exact:true}).click();assert.ok(page.url().endsWith('/about/'));
+  await load('');await page.locator('#about').getByRole('link',{name:'了解易方',exact:true}).click();assert.ok(page.url().endsWith('/about/'));
+  await load('');await page.locator('#about').getByRole('link',{name:'认识核心团队',exact:true}).click();assert.ok(page.url().endsWith('/about/#team'));
   assert.deepEqual(errors,[],'Console/runtime errors');assert.deepEqual(missing,[],'Missing assets');assert.deepEqual(external,[],'External visitor requests');
-  receipts.push({variant:variant.name,viewport:[variant.width,variant.height],metrics,status:'passed',casesChecked:seen,menu:'passed',filters:variant.javaScriptEnabled===false?'no-JS all visible':'passed with URL restore',interactionPath:'home -> library -> filter -> detail -> next -> list; delivery disclosure open/close',errors,missing,external});await context.close();console.log('passed',variant.name);
+  receipts.push({variant:variant.name,viewport:[variant.width,variant.height],metrics,status:'passed',casesChecked:seen,menu:'passed',filters:variant.javaScriptEnabled===false?'no-JS all visible':'passed with URL restore',interactionPath:'home -> library -> filter -> detail -> next -> list; delivery disclosure open/close; home nav -> about -> team -> delivery discipline -> team; footer and home summary -> about',errors,missing,external});await context.close();console.log('passed',variant.name);
  }
  await writeFile(resolve(evidence,fallback?'fallbacks.json':'browser.json'),JSON.stringify({schemaVersion:2,basePath:contract.basePath,browser:'Existing Chrome through Playwright. Browser plugin not available. Viewport emulation only.',realWechatTested:false,checks:receipts},null,2)+'\n');
  console.log('Protected browser checks passed: '+receipts.length+' scenarios.');

@@ -707,6 +707,96 @@ main:focus,section:focus {
   font-size:14px!important;
   margin-top:24px
 }
+.about-summary .about-intro {
+  border-bottom:0;
+  padding-bottom:0;
+  align-items:start
+}
+.about-links {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:24px 32px;
+  margin-top:32px
+}
+.company-hero {
+  display:grid;
+  grid-template-columns:1fr 1.05fr;
+  align-items:center;
+  gap:80px;
+  padding-block:76px 104px
+}
+.company-copy {
+  min-width:0
+}
+.company-copy h1 {
+  font-size:clamp(40px,3.9vw,60px);
+  margin-top:20px
+}
+.company-intro {
+  color:var(--muted);
+  line-height:2;
+  margin-top:28px
+}
+.company-photo img {
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  border-radius:4px
+}
+.company-photo figcaption {
+  color:var(--muted);
+  font-size:11px;
+  text-align:right;
+  margin-top:12px
+}
+.company-method {
+  padding-block:96px
+}
+.company-method-heading {
+  display:grid;
+  grid-template-columns:.8fr 1.2fr;
+  gap:100px;
+  align-items:center
+}
+.company-method-heading h2 {
+  margin-top:18px
+}
+.company-method-heading>div>p:not(.section-label) {
+  color:var(--muted);
+  line-height:2
+}
+.company-method-heading .company-position {
+  color:var(--ink)!important;
+  margin-block:24px 10px
+}
+.company-promises {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:40px;
+  margin-block:52px 36px
+}
+.company-promises article {
+  border-top:1px solid var(--line);
+  padding-top:24px
+}
+.company-promises h3 {
+  font-size:23px;
+  letter-spacing:-.035em;
+  margin-top:16px
+}
+.company-promises article>p:last-child {
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.95;
+  margin-top:16px
+}
+.company-team {
+  padding-block:96px 104px
+}
+.company-team .team-layout {
+  margin-top:36px
+}
 .team-layout {
   display:grid;
   grid-template-columns:.8fr 1.2fr;
@@ -1391,6 +1481,21 @@ details[open] .plus-icon::after {
   }
 }
 @media(max-width:899px) {
+  .company-hero {
+    grid-template-columns:1fr;
+    gap:40px;
+    padding-block:56px 72px
+  }
+  .company-method-heading {
+    grid-template-columns:1fr;
+    gap:28px
+  }
+  .company-promises {
+    gap:24px
+  }
+  .company-promises h3 {
+    font-size:21px
+  }
   :root {
     --header:76px
   }
@@ -1933,6 +2038,42 @@ details[open] .plus-icon::after {
   }
   .about-section {
     padding-block:64px
+  }
+  .company-hero {
+    padding-block:44px 60px;
+    gap:36px
+  }
+  .company-copy h1 {
+    font-size:36px;
+    margin-top:18px
+  }
+  .company-intro {
+    font-size:15px;
+    margin-top:24px
+  }
+  .company-copy .about-links {
+    gap:22px 26px;
+    margin-top:28px
+  }
+  .company-method {
+    padding-block:60px
+  }
+  .company-method-heading>div>p:not(.section-label) {
+    font-size:15px
+  }
+  .company-promises {
+    grid-template-columns:1fr;
+    gap:28px;
+    margin-block:36px 30px
+  }
+  .company-promises h3 {
+    font-size:22px
+  }
+  .company-promises article>p:last-child {
+    font-size:14px
+  }
+  .company-team {
+    padding-block:60px 64px
   }
   .about-intro {
     grid-template-columns:1fr;
