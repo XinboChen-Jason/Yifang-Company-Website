@@ -26,11 +26,41 @@ try{
   await page.route('**/*',route=>{const request=route.request(),url=request.url();if(variant.blockFonts&&request.resourceType()==='font')return route.abort();if(!url.startsWith(origin+'/')&&!url.startsWith('data:')&&!url.startsWith('blob:')){external.push(url);return route.abort();}return route.continue();});
   const load=async route=>{const response=await page.goto(origin+contract.basePath+route,{waitUntil:'networkidle'});assert.equal(response.status(),200);assert.equal(await page.locator('h1').count(),1);assert.ok((await page.locator('main').innerText()).length>200);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+variant.name+' '+route);};
   await load('');await page.evaluate(()=>document.fonts.ready);
-  const hero=await page.locator('#home').boundingBox(),heading=await page.locator('h1').boundingBox(),cta=await page.locator('.hero .button').boundingBox();assert.ok(heading.y>=hero.y&&cta.y+cta.height<=hero.y+hero.height,'Hero copy clipped');
-  const heroSrc=await page.locator('.hero-media img').evaluate(el=>el.currentSrc);assert.equal(heroSrc.includes('hero-mobile'),variant.width<768,'Correct responsive hero composition');
+  const hero=await page.locator('#home').boundingBox(), heading=await page.locator('h1').boundingBox(), label=await page.locator('.mast-label').boundingBox();
+  assert.ok(hero.height>=variant.height-1 && heading.y>=hero.y && label.y+label.height<=hero.y+hero.height,'Full-screen hero with unclipped copy');
+  assert.equal(await page.locator('#home .mast-intro').innerText(),'让系统适应人');
+  const poster=page.locator('.field-poster img');
+  assert.equal(await poster.evaluate(el=>el.currentSrc.includes('field-mobile')),variant.width<768,'Correct responsive hero composition');
+  assert.ok(await poster.evaluate(el=>el.naturalWidth>0),'Usable fallback');
+  if(variant.javaScriptEnabled===false || variant.reducedMotion){
+   assert.ok(await poster.isVisible());assert.ok(await page.locator('.field-control').isHidden());
+  }
   for(const item of contract.navigation)assert.equal(await page.locator('#'+item.id).count(),1);
   const metrics=await page.evaluate(()=>{const nav=performance.getEntriesByType('navigation')[0];const resources=performance.getEntriesByType('resource').map(x=>({url:x.name,encodedBytes:x.encodedBodySize}));return{documentEncodedBytes:nav.encodedBodySize,resources,totalEncodedBytes:nav.encodedBodySize+resources.reduce((n,x)=>n+x.encodedBytes,0)};});
   await page.screenshot({path:resolve(evidence,variant.name+'-hero.png')});
+  if(variant.javaScriptEnabled!==false){
+   const control=page.locator('.field-control');
+   if(await control.isVisible()){
+    await control.click();assert.equal(await control.getAttribute('aria-label'),'播放动效');
+    await control.click();assert.equal(await control.getAttribute('aria-label'),'暂停动效');
+   }
+   await page.locator('.scroll-cue').click();
+   await page.waitForFunction(()=>document.querySelector('.site-header-shell').classList.contains('on-paper'));
+   const bar=await page.locator('.site-header-shell').boundingBox();
+   const firstTitle=await page.locator('#commitments h2').first().boundingBox();
+   assert.ok(firstTitle.y>=bar.y+bar.height+16 && firstTitle.y<bar.height+110,'First heading below the fixed navigation');
+   if(variant.width<768){
+    const next=page.getByRole('button',{name:'下一个场景'}),previous=page.getByRole('button',{name:'上一个场景'});
+    assert.ok(await previous.isDisabled());
+    for(const [button,index] of [[next,1],[next,2],[previous,1],[previous,0]]){
+     await button.click();
+     await page.waitForFunction(i=>Math.abs(document.querySelectorAll('#cases article')[i].getBoundingClientRect().left-document.querySelector('#cases').getBoundingClientRect().left)<2,index);
+     if(index===2)await page.waitForFunction(()=>document.querySelector('.case-scroll button:last-child').disabled);
+     if(index===0)await page.waitForFunction(()=>document.querySelector('.case-scroll button:first-child').disabled);
+    }
+    assert.ok(await previous.isDisabled());
+   }
+  }
   if(variant.javaScriptEnabled!==false&&variant.width<900){const menu=page.locator('.menu-toggle');await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'true');await page.locator('header nav').getByRole('link',{name:'场景案例',exact:true}).click();assert.equal(await menu.getAttribute('aria-expanded'),'false');assert.ok(page.url().endsWith('/cases/'));await menu.click();await page.keyboard.press('Escape');assert.equal(await menu.getAttribute('aria-expanded'),'false');}
   await load('cases/');assert.equal(await page.locator('.scenario-card').count(),10);
   if(variant.javaScriptEnabled!==false){
@@ -65,6 +95,6 @@ try{
   assert.deepEqual(errors,[],'Console/runtime errors');assert.deepEqual(missing,[],'Missing assets');assert.deepEqual(external,[],'External visitor requests');
   receipts.push({variant:variant.name,viewport:[variant.width,variant.height],metrics,status:'passed',casesChecked:seen,menu:'passed',filters:variant.javaScriptEnabled===false?'no-JS all visible':'passed with URL restore',interactionPath:'home -> library -> filter -> detail -> next -> list; delivery disclosure open/close; home nav -> about -> team -> delivery discipline -> team; footer and home summary -> about',errors,missing,external});await context.close();console.log('passed',variant.name);
  }
- await writeFile(resolve(evidence,fallback?'fallbacks.json':'browser.json'),JSON.stringify({schemaVersion:2,basePath:contract.basePath,browser:'Existing Chrome through Playwright. Browser plugin not available. Viewport emulation only.',realWechatTested:false,checks:receipts},null,2)+'\n');
+ await writeFile(resolve(evidence,fallback?'fallbacks.json':'browser.json'),JSON.stringify({schemaVersion:2,basePath:contract.basePath,browser:'Chrome through Playwright. Viewport emulation only.',realWechatTested:false,checks:receipts},null,2)+'\n');
  console.log('Protected browser checks passed: '+receipts.length+' scenarios.');
 }finally{await browser.close();await new Promise(done=>server.close(done));}

@@ -14,10 +14,12 @@ test('all fifteen pages have Chinese semantic content and unique identity',()=>{
  assert.equal(pages.size,15);
  for(const [path,html]of pages){assert.match(html,/<html[^>]+lang="zh-CN"/);assert.match(html,/<title[^>]*>[^<]*易方/);assert.equal((html.match(/<h1\b/g)||[]).length,1,path);for(const tag of ['header','main','footer'])assert.match(html,new RegExp('<'+tag+'\\b'));assert.match(html,/<link[^>]+rel="canonical"/);assert.ok(plain(html).length>400);assert.doesNotMatch(html,/<iframe\b|<form\b/i);}
 });
-test('hero uses the new source proposition and responsive photographs',()=>{
+test('hero uses the approved headline and accessible motion with responsive stills',()=>{
  const hero=home.match(/<section\b[^>]*id="home"[^>]*>([\s\S]*?)<\/section>/)[1];
- assert.ok(plain(hero).replaceAll(' ','').includes(contract.slogan));assert.ok(plain(hero).includes('探索场景案例'));assert.ok(plain(hero).includes('了解一体化能力'));
- assert.match(hero,/hero-mobile/);assert.match(hero,/fetchpriority="high"/);assert.match(hero,/media="\(max-width:767px\)"/);assert.doesNotMatch(hero,/SYSTEM MAP|spatial-sculpture|从问题，到可运行的系统/);
+ assert.ok(plain(hero).replaceAll(' ','').includes(contract.slogan));assert.ok(plain(hero).includes('让系统适应人'));
+ assert.doesNotMatch(plain(hero),/探索场景案例|了解一体化能力|从业务现场出发/);
+ assert.match(hero,/<canvas\b/);assert.match(hero,/aria-label="暂停动效"/);assert.match(hero,/href="#commitments"/);
+ assert.match(hero,/motion\/field-mobile\.webp/);assert.match(hero,/motion\/field\.webp/);assert.match(hero,/fetchpriority="high"/);assert.match(hero,/media="\(max-width:767px\)"/);assert.doesNotMatch(hero,/SYSTEM MAP|spatial-sculpture|从问题，到可运行的系统/);
 });
 test('all Chinese navigation destinations are retained without fake language controls',()=>{
  for(const [path,html] of pages){

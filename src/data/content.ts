@@ -1,11 +1,11 @@
-// Public copy edited solely from the owner-supplied company/scenario PDF, pp. 1–19.
+// Public copy from the company/scenario PDF, pp. 1–19, with the updated homepage tagline.
 export const site = {
   brand:'易方 / MODUS',title:'易方 MODUS — 把复杂，做成可运行的系统。',
   slogan:'把复杂，做成可运行的系统。',englishSlogan:'COMPLEXITY, DONE RIGHT.',
   description:'易方 Modus 是面向企业的数字化与 AI 交付服务商，连接流程、软件、数据与智能体，交付可运行、可验收、可演进的系统。',
   positioning:'企业 AI 与智能体 · 定制软件与平台 · 数据与系统集成',
   navigation:[{label:'首页',path:'',id:'home'},{label:'业务能力',path:'capabilities/',id:'capabilities'},{label:'场景案例',path:'cases/',id:'cases'},{label:'合作方式',path:'approach/',id:'approach'},{label:'关于易方',path:'about/',id:'about'}],
-  hero:{label:'企业 AI 与智能体 · 定制软件与平台',heading:['把复杂，','做成可运行的系统。'],intro:'从业务现场出发，为每一家企业重新梳理流程，再把流程建成可持续运行、可验收、可演进的系统。'},
+  hero:{label:'企业 AI 与智能体 · 定制软件与平台',heading:['把复杂，','做成可运行的系统。'],intro:'让系统适应人'},
   about:'易方 Modus 是面向企业的数字化与 AI 交付服务商。立足深圳 / 大湾区，围绕企业真实的工作方式，连接流程、软件、数据与智能体，交付能进生产、能验收、能交接的系统。',
   philosophy:'MODUS，拉丁语中的「方法 / 方式」。我们相信，复杂问题的答案是一套可复用的方法。',
   contactPlaceholder:'联系方式即将更新',

@@ -1,0 +1,25 @@
+---
+import { Picture } from 'astro:assets';
+import { stack, governance } from '../data/content';
+import layers from '../assets/home/five-layers.webp';
+import Arrow from './Arrow.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<section id="stack" class="home-stack wrap" aria-labelledby="stack-title">
+  <div class="stack-copy">
+    <h2 id="stack-title">五层能力栈，<br />一条管控轴。</h2>
+    <p class="section-intro">从基础设施到场景应用，<br />治理从第一天就写进架构。</p>
+    <ul class="stack-axis" aria-label="一体化管控轴">
+      {governance.map(item => <li>{item}</li>)}
+    </ul>
+    <a class="inline-link" href={`${base}capabilities/#stack`}>深入了解能力架构 <Arrow /></a>
+  </div>
+  <div class="stack-figure" data-depth="stack">
+    <Picture src={layers} alt="" formats={['avif']} fallbackFormat="webp"
+      widths={[360,540,800,1100]} sizes="(max-width:767px) 62vw, (max-width:1100px) 42vw, 510px"
+      loading="lazy" decoding="async" quality={83} />
+    <ol aria-label="五层能力栈">
+      {stack.map(layer => <li><span>{layer.level}</span>{layer.title}</li>)}
+    </ol>
+  </div>
+</section>

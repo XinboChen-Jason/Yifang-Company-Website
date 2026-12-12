@@ -1,0 +1,90 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<div class="field" aria-hidden="true">
+  <picture class="field-poster">
+    <source media="(max-width:767px)" srcset={`${base}motion/field-mobile.webp`} />
+    <img src={`${base}motion/field.webp`} width="1200" height="1200" fetchpriority="high" loading="eager" alt="" />
+  </picture>
+  <canvas class="field-live" width="1" height="1"></canvas>
+</div>
+<button class="field-control" type="button" aria-label="暂停动效" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path class="pause" d="M9 6v12m6-12v12"/>
+    <path class="play" d="M8 5.5v13L18 12z"/>
+  </svg>
+</button>
+
+<script>
+  import {createField} from '../scripts/field';
+  import field from '../scripts/field.vert.glsl?raw';
+  import dust from '../scripts/dust.vert.glsl?raw';
+  import fragment from '../scripts/light.frag.glsl?raw';
+
+  function setupField() {
+    const hero = document.querySelector<HTMLElement>('#home')!;
+    const canvas = hero.querySelector<HTMLCanvasElement>('.field-live')!;
+    const control = hero.querySelector<HTMLButtonElement>('.field-control')!;
+    const media = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+    const compact = matchMedia('(max-width: 767px)').matches;
+    let draw: ReturnType<typeof createField> = null;
+    let frame = 0, last = 0, time = 0, pitch = 0;
+    let inView = false, paused = false, failed = false;
+    const resize = () => {
+      if (!draw) return;
+      const pixels = Math.ceil(canvas.clientWidth * Math.min(devicePixelRatio, 2));
+      const width = Math.min(compact ? 990 : 1720, pixels);
+      if (width && width !== canvas.width) {
+        canvas.width = canvas.height = width;
+        draw(time, pitch);
+      }
+    };
+    function tick(now: number) {
+      frame = requestAnimationFrame(tick);
+      if (last && now - last < (compact ? 31 : 21)) return;
+      if (last) time += Math.min(now - last, 70) / 1000;
+      last = now;
+      pitch += (.21 * Math.min(1, scrollY / hero.clientHeight) - pitch) * .08;
+      draw?.(time, pitch);
+    }
+    function update() {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (!inView || document.hidden || paused || media.matches || failed) return;
+      if (!draw) {
+        try {
+          draw = createField(canvas, {field,dust,fragment}, compact);
+        } catch {
+          failed = true;
+        }
+        if (!draw) return;
+        resize();
+        canvas.parentElement?.classList.add('ready');
+        control.hidden = false;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    control.addEventListener('click', () => {
+      paused = !paused;
+      control.classList.toggle('paused', paused);
+      control.setAttribute('aria-label', paused ? '播放动效' : '暂停动效');
+      update();
+    });
+    canvas.addEventListener('webglcontextlost', () => {
+      failed = true;
+      canvas.parentElement?.classList.remove('ready');
+      control.hidden = true;
+      update();
+    });
+    document.addEventListener('visibilitychange', update);
+    media.addEventListener?.('change', update);
+    window.addEventListener('resize', resize, {passive:true});
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        update();
+      }).observe(hero);
+    }
+  }
+  setupField();
+</script>

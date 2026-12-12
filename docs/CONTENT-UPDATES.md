@@ -6,7 +6,9 @@
 
 - `src/data/content.ts`：公司介绍、六项能力、五层架构、交付步骤、合作模式、团队和交付纪律。
 - `src/data/scenarios.ts`：十个场景的标题、行业、典型痛点、四步交付链路、交付物、验收指标和判断边界。`page` 为内部维护用的 PDF 来源页码。
-- `src/data/media.ts`：每张图片的代码映射与 alt。`docs/generated-assets.json` 记录实际尺寸、哈希、来源和提示词。
+- 内页照片由 `src/data/media.ts` 映射。`docs/generated-assets.json` 记录实际尺寸、哈希、来源和提示词。
+- 首页文字在 `src/data/content.ts` 的 `site.hero` 和 `src/pages/index.astro`。插画保留透明边缘，更新时同步修改 `docs/home-illustrations.json`。五层能力名称来自原有结构化数据，保持与层板引线对应。
+- 首页动效和手机布局见 [首页设计说明](home/DESIGN.md)。修改粒子算法后运行 `node docs/render-field.mjs`，从同一渲染器更新两张 WebP 首帧。需要 Node 24 和本地 Chrome，可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定浏览器路径。常规构建直接使用已提交的首帧。
 
 场景不是已披露客户成绩。不要添加虚构客户名称、推荐语、效率百分比或无依据的规模数字。验收指标描述衡量口径，不代表已经达到某个数值。两位团队成员姓名、职务和履历已获公开许可，仅在 `about/#team` 展示；首页只保留企业简介和入口，其他个人信息与联系方式继续保护。
 

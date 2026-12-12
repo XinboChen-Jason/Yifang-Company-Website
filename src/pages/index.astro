@@ -1,30 +1,99 @@
 ---
-import {getImage} from 'astro:assets';
+import { Picture } from 'astro:assets';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import Photo from '../components/Photo.astro';
 import Arrow from '../components/Arrow.astro';
 import ScenarioCards from '../components/ScenarioCards.astro';
-import StackDiagram from '../components/StackDiagram.astro';
 import DeliverySteps from '../components/DeliverySteps.astro';
+import HomeStack from '../components/HomeStack.astro';
+import ParticleField from '../components/ParticleField.astro';
+import HomeBehavior from '../components/HomeBehavior.astro';
 import {site} from '../data/content';
 import {scenarios} from '../data/scenarios';
-import {media} from '../data/media';
+import orbits from '../assets/home/agent-orbits.webp';
+import bridge from '../assets/home/system-bridge.webp';
+import engineering from '../assets/home/engineering.webp';
+import campus from '../assets/home/campus.webp';
+import insights from '../assets/home/insights.webp';
+import '../styles/home.css';
+
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
-async function source(src:typeof media.hero,widths:number[],format:'avif'|'webp') {return (await Promise.all(widths.map(async width=>{const image=await getImage({src,width,format,quality:78});return `${image.src} ${width}w`;}))).join(', ');}
-const [mobileAvif,mobileWebp,desktopAvif,desktopWebp,fallback]=await Promise.all([source(media.heroMobile,[390,640,900],'avif'),source(media.heroMobile,[390,640,900],'webp'),source(media.hero,[960,1440,1920],'avif'),source(media.hero,[960,1440,1920],'webp'),getImage({src:media.hero,width:1440,format:'webp',quality:78})]);
+const services = [
+  {
+    label: '01 / ENTERPRISE AI', title: '企业 AI 与智能体',
+    text: '从企业知识库到岗位智能体，让 AI 进入真实业务流程。',
+    points: ['企业知识库与智能检索','智能体编排与协同','人工复核与权限边界'],
+    link: 'capability-matrix', action: '了解业务能力', art: orbits
+  },
+  {
+    label: '02 / CONNECTED SYSTEMS', title: '定制软件与数据集成',
+    text: '连接流程、软件与数据，接入企业已有系统。',
+    points: ['业务管理与协作系统','ERP · CRM · OA · MES 连接','工程交付与持续演进'],
+    link: 'stack', action: '了解一体化架构', art: bridge
+  }
+];
 ---
 <SiteLayout>
-  <section id="home" class="hero" aria-labelledby="hero-title">
-    <picture class="hero-media" aria-hidden="true"><source media="(max-width:767px)" type="image/avif" srcset={mobileAvif} sizes="100vw" /><source media="(max-width:767px)" type="image/webp" srcset={mobileWebp} sizes="100vw" /><source type="image/avif" srcset={desktopAvif} sizes="100vw" /><source type="image/webp" srcset={desktopWebp} sizes="100vw" /><img src={fallback.src} width="1920" height="1080" alt="" loading="eager" fetchpriority="high" /></picture>
-    <div class="hero-content wrap"><p class="hero-label">{site.hero.label}</p><h1 id="hero-title" aria-label={site.slogan}><span>把复杂，</span><span>做成可运行<span class="mobile-break"></span>的系统。</span></h1><p class="hero-intro"><span>从业务现场出发，为每一家企业重新梳理流程，</span><span>再把流程建成可持续运行、可验收、可演进的系统。</span></p><div class="hero-actions"><a class="button button-white" href={`${base}cases/`}>探索场景案例 <Arrow /></a><a class="hero-secondary" href={`${base}capabilities/`}>了解一体化能力</a></div></div>
+  <section id="home" class="masthead" aria-labelledby="hero-title">
+    <ParticleField />
+    <div class="mast-copy wrap">
+      <h1 id="hero-title" aria-label={site.slogan}>{site.hero.heading.map(line => <span>{line}</span>)}</h1>
+      <p class="mast-intro">{site.hero.intro}</p>
+      <p class="mast-label">{site.hero.label}</p>
+    </div>
+    <a href="#commitments" class="scroll-cue" aria-label="向下浏览">
+      <svg width="24" height="32" viewBox="0 0 24 32" stroke="currentColor" stroke-width="1.3" fill="none" aria-hidden="true">
+        <path d="M12 2v26M5 21l7 7 7-7" />
+      </svg>
+    </a>
   </section>
-  <div class="commitment-band"><div class="commitment-grid wrap">{site.commitments.map(item=><div><h2>{item.title}</h2><p>{item.description}</p></div>)}</div></div>
-  <section id="capabilities" class="service-section surface" aria-labelledby="capabilities-title"><div class="wrap"><h2 id="capabilities-title">从业务问题，<br class="mobile-only" />到系统能力。</h2>
-    <div class="service-row"><div class="service-copy"><p class="section-label">01 / ENTERPRISE AI</p><h3>企业 AI 与智能体</h3><p>从企业知识库到岗位智能体，让 AI 进入真实业务流程。</p><ul class="service-points"><li>企业知识库与智能检索</li><li>智能体编排与协同</li><li>人工复核与权限边界</li></ul><a class="inline-link" href={`${base}capabilities/#capability-matrix`}>了解业务能力 <Arrow /></a></div><div class="service-photo"><Photo kind="knowledge" /></div></div>
-    <div class="service-row reverse"><div class="service-copy"><p class="section-label">02 / CONNECTED SYSTEMS</p><h3>定制软件与数据集成</h3><p>连接流程、软件与数据，接入企业已有系统。</p><ul class="service-points"><li>业务管理与协作系统</li><li>ERP · CRM · OA · MES 连接</li><li>工程交付与持续演进</li></ul><a class="inline-link" href={`${base}capabilities/#stack`}>了解一体化架构 <Arrow /></a></div><div class="service-photo"><Photo kind="infrastructure" /></div></div>
-  </div></section>
-  <section id="cases" class="featured-section wrap" aria-labelledby="cases-title"><div class="section-topline"><div><h2 id="cases-title">十个高频场景，<br class="mobile-only" />一套交付方法。</h2><p class="section-intro">从工业知识到企业经营，以可核对的指标与复核节点收口。</p></div><a class="inline-link" href={`${base}cases/`}>查看全部场景 <Arrow /></a></div><ScenarioCards items={[scenarios[0],scenarios[2],scenarios[3]]} /><p class="section-footnote">场景案例聚焦典型痛点、交付链路与验收口径。</p></section>
-  <section id="stack" class="stack-section surface" aria-labelledby="stack-title"><div class="stack-layout wrap"><div><h2 id="stack-title">五层能力栈，<br />一条管控轴。</h2><p class="section-intro">从基础设施到场景应用，<br />治理从第一天就写进架构。</p><a class="inline-link" href={`${base}capabilities/#stack`}>深入了解能力架构 <Arrow /></a></div><StackDiagram /></div></section>
-  <section id="approach" class="delivery-section wrap" aria-labelledby="delivery-title"><h2 id="delivery-title">从业务现场，<br class="mobile-only" />到生产运行。</h2><p class="section-intro">六步闭环，每一步都有交付物与阶段关口。</p><DeliverySteps /><a class="button button-dark" href={`${base}approach/`}>了解合作方式 <Arrow /></a></section>
-  <section id="about" class="about-section about-summary surface" aria-labelledby="about-title"><div class="wrap"><div class="about-intro"><div><p class="section-label">ABOUT MODUS</p><h2 id="about-title">不止工具，<br />从业务到系统。</h2></div><div><p>{site.about}</p><p class="about-position">业务咨询 × 产品体验 × 定制软件 × AI 智能体 × 工程交付<br />一体化，不拆给多家供应商。</p><div class="about-links"><a class="inline-link" href={`${base}about/`}>了解易方 <Arrow /></a><a class="inline-link" href={`${base}about/#team`}>认识核心团队 <Arrow /></a></div></div></div></div></section>
+  <div id="commitments" class="commitment-band">
+    <div class="commitment-grid wrap">
+      {site.commitments.map(item => <div><h2>{item.title}</h2><p>{item.description}</p></div>)}
+    </div>
+  </div>
+  <section id="capabilities" class="service-section wrap" aria-labelledby="capabilities-title">
+    <h2 id="capabilities-title">从业务问题，<br class="mobile-only" />到系统能力。</h2>
+    {services.map((service,index) => (
+      <div class:list={['service-row', {reverse: index === 1}]}>
+        <div class="service-copy">
+          <h3>{service.title}</h3>
+          <p class="section-label">{service.label}</p>
+          <p>{service.text}</p>
+          <ul class="service-points">{service.points.map(point => <li>{point}</li>)}</ul>
+          <a class="inline-link" href={`${base}capabilities/#${service.link}`}>{service.action} <Arrow /></a>
+        </div>
+        <div class="service-art" data-depth="illustration">
+          <Picture src={service.art} alt="" formats={['avif']} fallbackFormat="webp"
+            widths={[420,640,900,1152,1440]} sizes="(max-width:767px) 94vw, (max-width:1440px) 51vw, 730px"
+            quality={82} loading="lazy" decoding="async" />
+        </div>
+      </div>
+    ))}
+  </section>
+  <section id="cases" class="featured-section wrap" aria-labelledby="cases-title">
+    <div class="section-topline">
+      <div>
+        <h2 id="cases-title">十个高频场景，<br class="mobile-only" />一套交付方法。</h2>
+        <p class="section-intro">从工业知识到企业经营，以可核对的指标与复核节点收口。</p>
+      </div>
+      <div class="case-nav">
+        <a class="inline-link" href={`${base}cases/`}>查看全部场景 <Arrow /></a>
+        <div class="case-scroll">
+          <button type="button" aria-label="上一个场景"><Arrow direction="left" /></button>
+          <button type="button" aria-label="下一个场景"><Arrow /></button>
+        </div>
+      </div>
+    </div>
+    <ScenarioCards items={[scenarios[0],scenarios[2],scenarios[3]]} illustrations={[engineering,campus,insights]} />
+    <p class="section-footnote">场景案例聚焦典型痛点、交付链路与验收口径。</p>
+  </section>
+  <HomeStack />
+  <section id="approach" class="delivery-section wrap" data-depth="progress" aria-labelledby="delivery-title">
+    <h2 id="delivery-title">从业务现场，<br class="mobile-only" />到生产运行。</h2>
+    <p class="section-intro">六步闭环，每一步都有交付物与阶段关口。</p>
+    <DeliverySteps />
+    <a class="button button-dark" href={`${base}approach/`}>了解合作方式 <Arrow /></a>
+  </section>
+  <section id="about" class="about-section about-summary surface" aria-labelledby="about-title"><div class="wrap"><div class="about-intro"><div><h2 id="about-title">不止工具，<br />从业务到系统。</h2><p class="section-label">ABOUT MODUS</p></div><div><p>{site.about}</p><p class="about-position">业务咨询 × 产品体验 × 定制软件 × AI 智能体 × 工程交付<br />一体化，不拆给多家供应商。</p><div class="about-links"><a class="inline-link" href={`${base}about/`}>了解易方 <Arrow /></a><a class="inline-link" href={`${base}about/#team`}>认识核心团队 <Arrow /></a></div></div></div></div></section>
+  <HomeBehavior />
 </SiteLayout>

@@ -1,0 +1,53 @@
+{
+  "source": "OpenAI Image Gen, 2026-12-12. Original transparent 3D conceptual illustrations for 易方 MODUS. Self-hosted WebP with preserved alpha.",
+  "assets": [
+    {
+      "name": "agent-orbits",
+      "alt": "围绕蓝色粒子核心的透明轨道与智能体节点",
+      "width": 1536,
+      "height": 1024,
+      "size": 436342,
+      "sha256": "b7ca934f9e0b7e4b58c6b20947e75b5b2395c33c6a3f5ebcaa61f4174a2fa0ce"
+    },
+    {
+      "name": "system-bridge",
+      "alt": "多条数据通道连接定制软件模块和企业系统",
+      "width": 1536,
+      "height": 1024,
+      "size": 298218,
+      "sha256": "74e6fcf9220804a3d9432bb8b8529a3ccc4ac38745564006f674f662afb9d826"
+    },
+    {
+      "name": "engineering",
+      "alt": "工艺图纸上方的精密齿轮",
+      "width": 1536,
+      "height": 1024,
+      "size": 289598,
+      "sha256": "1cb886fc3f061ad38d01a6a38510af8d387c3920f33f448ccd5ff765a98b84a9"
+    },
+    {
+      "name": "campus",
+      "alt": "数据流联通的园区楼宇",
+      "width": 1536,
+      "height": 1024,
+      "size": 319196,
+      "sha256": "70dd15973fbb75ffe7f06edf19c31abb1bac65edd2285a0b5dbc1f64e89382aa"
+    },
+    {
+      "name": "insights",
+      "alt": "汇集多方经营数据的分析图表",
+      "width": 1536,
+      "height": 1024,
+      "size": 223584,
+      "sha256": "ffa65e878a0259d2ec6cac596f6ceb43a14b9b1937458b69d06eee02d4a63243"
+    },
+    {
+      "name": "five-layers",
+      "alt": "连续数据流穿过五层悬浮的透明架构",
+      "width": 1254,
+      "height": 1254,
+      "size": 296298,
+      "sha256": "6fbabe3599bd978f7f88c175f031669c3de6d8ca7dabdf31d7490533928ec71b"
+    }
+  ]
+}
