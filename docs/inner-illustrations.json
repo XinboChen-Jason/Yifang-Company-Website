@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "name": "modus-systems",
+      "source": "OpenAI Image Gen",
+      "page": "capabilities",
+      "path": "src/assets/inner/modus-systems.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 227790,
+      "sha256": "2d134ef53bf8dcb359601d8e348e1b846a6bde5e09a0987218ce22d279621e84"
+    },
+    {
+      "name": "modus-passage",
+      "source": "OpenAI Image Gen",
+      "page": "approach",
+      "path": "src/assets/inner/modus-passage.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 186340,
+      "sha256": "058247e4a6d38086acea8086c45ff38ee9eaddc0ec29e2428a8e799e767f0750"
+    },
+    {
+      "name": "modus-fold",
+      "source": "OpenAI Image Gen",
+      "page": "about",
+      "path": "src/assets/inner/modus-fold.webp",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 91736,
+      "sha256": "23d48ccfde69117b6421b34b0828360b9313463bb79a0d599cb0f8d6450ed89f"
+    },
+    {
+      "name": "modus-seed",
+      "source": "Original point cloud rendering",
+      "page": "approach",
+      "path": "src/assets/inner/modus-seed.webp",
+      "width": 540,
+      "height": 408,
+      "bytes": 38204,
+      "sha256": "505e59e19595745cd4676fe22d666de8fe4faf90936be1fa739cb1355bd937f7"
+    },
+    {
+      "name": "modus-clusters",
+      "source": "Original point cloud rendering",
+      "page": "approach",
+      "path": "src/assets/inner/modus-clusters.webp",
+      "width": 540,
+      "height": 408,
+      "bytes": 19388,
+      "sha256": "3caecb3b112cb52692e66dd00a8edf14d507f9ab5e6ab94a5aea0a04344fd26b"
+    },
+    {
+      "name": "modus-platform",
+      "source": "Original point cloud rendering",
+      "page": "approach",
+      "path": "src/assets/inner/modus-platform.webp",
+      "width": 540,
+      "height": 408,
+      "bytes": 26308,
+      "sha256": "e623c295db19300e06fb95f36203d7624c648b64ab9511cd019c8d401e3e260d"
+    },
+    {
+      "name": "modus-orbit",
+      "source": "Original point cloud rendering",
+      "page": "approach",
+      "path": "src/assets/inner/modus-orbit.webp",
+      "width": 540,
+      "height": 408,
+      "bytes": 31000,
+      "sha256": "3f94db62d285b8d194e0c14fb00f7667fb068247565d7fb704f763d1fcef48ba"
+    },
+    {
+      "name": "modus-current",
+      "source": "Original point cloud rendering",
+      "page": "about",
+      "path": "src/assets/inner/modus-current.webp",
+      "width": 1440,
+      "height": 720,
+      "bytes": 81634,
+      "sha256": "65d6f55c62e716e5485334af7217c42426987d7cc8f4ca5c513a5924f274544c"
+    },
+    {
+      "name": "modus-plate",
+      "source": "Original vector layer, pre-rendered",
+      "page": "capabilities",
+      "path": "src/assets/inner/modus-plate.webp",
+      "width": 1250,
+      "height": 435,
+      "bytes": 83072,
+      "sha256": "d1af0d2c91707dc049852732b1450b7ed7c8c87915e51a2556a4f8032b5f5316"
+    },
+    {
+      "name": "modus-signal",
+      "source": "Original vector layer, pre-rendered",
+      "page": "capabilities",
+      "path": "src/assets/inner/modus-signal.webp",
+      "width": 1250,
+      "height": 435,
+      "bytes": 50146,
+      "sha256": "fe0871f42a9178d8ac2865856d91d5574713e268ff28bbea87315290f17efe66"
+    },
+    {
+      "name": "modus-flow",
+      "source": "Original vector layer, pre-rendered",
+      "page": "capabilities",
+      "path": "src/assets/inner/modus-flow.webp",
+      "width": 1250,
+      "height": 1255,
+      "bytes": 40380,
+      "sha256": "4f6273b2b4a99969d6da4967cc1a5ce95f9d6a9fbcb1469be75a210b17c8beba"
+    }
+  ]
+}

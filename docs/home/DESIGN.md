@@ -1,6 +1,6 @@
 # 易方 MODUS 首页设计
 
-本说明限定于 `src/pages/index.astro` 与 `src/styles/home.css`。首页沿用站点的品牌标志、本地字体、蓝色链接与内容宽度。业务能力、场景、合作方式及关于页继续使用原有的内页规范。
+本说明限定于 `src/pages/index.astro` 与 `src/styles/home.css`。首页沿用站点的品牌标志、本地字体、蓝色链接与内容宽度。业务能力、合作方式与关于易方延续玻璃、点阵和深色底，相关样式见 `src/styles/inner.css`。场景页保留原有规范。
 
 ## 从粒子到系统
 

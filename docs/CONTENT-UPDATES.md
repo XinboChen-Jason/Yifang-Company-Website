@@ -6,7 +6,8 @@
 
 - `src/data/content.ts`：公司介绍、六项能力、五层架构、交付步骤、合作模式、团队和交付纪律。
 - `src/data/scenarios.ts`：十个场景的标题、行业、典型痛点、四步交付链路、交付物、验收指标和判断边界。`page` 为内部维护用的 PDF 来源页码。
-- 内页照片由 `src/data/media.ts` 映射。`docs/generated-assets.json` 记录实际尺寸、哈希、来源和提示词。
+- 场景照片由 `src/data/media.ts` 映射。`docs/generated-assets.json` 记录实际尺寸、哈希、来源和提示词。
+- 业务能力、合作方式与关于易方共用 `src/components/InnerHero.astro`。白底插图与深色点阵存放在 `src/assets/inner/`，替换时更新 `docs/inner-illustrations.json`。更换首图后应检查光线轨迹是否仍与插图吻合。
 - 首页文字在 `src/data/content.ts` 的 `site.hero` 和 `src/pages/index.astro`。六张插画按原稿像素提取为无损 WebP，保留投影与留白。更新时同步修改 `docs/home-illustrations.json`，检查构建产物与插画的 SHA-256 一致。五层名称来自结构化数据。更换层板插图时，在 `HomeStack.astro` 的 `plateCenters` 中按 L5 至 L1 填写各层引线在原图中的纵坐标。
 - 首页动效和手机布局见 [首页设计说明](home/DESIGN.md)。修改粒子算法后运行 `node docs/render-field.mjs`，从同一渲染器更新两张 WebP 首帧。需要 Node 24 和本地 Chrome，可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定浏览器路径。常规构建直接使用已提交的首帧。
 
@@ -32,6 +33,8 @@
 修改导航高度需检查锚点避让。至少复核 320/360/375/390/430/768/1366/1440 宽度；主标题、图片主体、流程链与治理轴在手机上要重新编排。来源照片为生成示意，不用作客户现场或团队肖像证明。
 
 ## 资源与回退
+
+三个内页的滚动反馈由 `InnerBehavior.astro` 增强。业务能力的 `#capability-matrix` 和 `#stack` 承接首页入口，场景详情也会链接到 `#stack`。合作方式按定义、构建和运行分别定位到第 1、3、5 步。更新步骤时一起检查交付物、关口和阶段对应关系。手机横滑合作模式时，应能通过两侧箭头到达相同内容。检查关于易方的 `#team` 与合作方式的 `#discipline` 可相互跳转，固定导航不会挡住标题。
 
 蓝色标志变体来自既有授权 SVG，只调整强调色和空白视框，原始几何与文字保留；变体说明见 `docs/brand-variants.json`。字体保留原始 OFL、固定来源与哈希。不要顺带升级依赖、引入追踪或改变发布触发方式。
 

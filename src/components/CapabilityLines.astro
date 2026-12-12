@@ -1,0 +1,26 @@
+---
+interface Props { index: number }
+const {index}=Astro.props;
+// The same fine line becomes a path, a surface, a module, a mesh, a bridge and a loop.
+const paths = [
+  'M5 75C28 75 32 22 55 22S77 75 115 75',
+  'M24 15H91V67H24Z',
+  'M15 42 60 18 105 42 60 66Z',
+  'M60 9C85 9 85 91 60 91S35 9 60 9Z',
+  'M7 27C47 -2 60 104 113 55',
+  'M14 51C14 8 90 8 100 49S14 98 14 51Z'
+];
+function transform(i:number) {
+  return [
+    `translate(0 ${(i-8)*1.7}) rotate(${(i-8)*1.7} 60 50)`,
+    `translate(${i*.9-5} ${i*1.2}) skewX(${-i*.5})`,
+    `translate(0 ${i*2-8})`,
+    `rotate(${i*11.25} 60 50)`,
+    `translate(0 ${(i-6)*2}) rotate(${(8-i)*3} 60 50)`,
+    `rotate(${i*9} 60 50) scale(${1-i*.019}) translate(${i*1.4} ${i*1.15})`
+  ][index];
+}
+---
+<svg class="line-symbol" viewBox="0 0 120 100" fill="none" stroke="currentColor" aria-hidden="true">
+  {Array.from({length:16},(_,i)=><path d={paths[index]} transform={transform(i)} stroke-opacity={.36+i*.042} stroke-width="1.2"/>)}
+</svg>

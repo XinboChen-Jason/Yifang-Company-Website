@@ -1,5 +1,45 @@
 ---
+import plate from '../assets/inner/modus-plate.webp';
+import signal from '../assets/inner/modus-signal.webp';
+import flow from '../assets/inner/modus-flow.webp';
 import {stack,governance} from '../data/content';
-const {detailed=false}=Astro.props;
 ---
-<div class="stack-diagram" aria-label="五层能力栈和贯穿全栈的治理轴"><ol class="stack-layers">{stack.map(layer=><li><div class="stack-level">{layer.level}</div><div class="stack-text"><h3>{layer.title}</h3>{detailed&&<p>{layer.items.join(' · ')}</p>}</div></li>)}</ol><div class="governance-rail" aria-label="一体化管控轴"><p>{governance.map(item=><span>{item}</span>)}</p></div></div>
+<section class="night architecture" id="stack" aria-labelledby="stack-title">
+  <div class="wrap chapter">
+    <div class="twin-title">
+      <div>
+        <h2 id="stack-title">五层能力栈，<br class="mobile-only" />一条管控轴。</h2>
+        <p class="micro">THE MODUS STACK</p>
+      </div>
+      <p>资源 → 数据 → 知识 → 编排 → 场景。<br />每层可独立验收，治理横向贯穿全栈。</p>
+    </div>
+    <div class="stack-duet" data-track>
+      <div class="stack-art" aria-hidden="true">
+        {/* Paint the two glass states once each. The numbered layers overlap from bottom to top. */}
+        {stack.map((_,i)=>(
+          <div class="stack-plate" style={`top:${(320-i*77)/502*100}%`} data-plate={stack.length-1-i}>
+            <img src={plate.src} width={plate.width} height={plate.height} decoding="async" alt="" />
+            <img class="lit-face" src={signal.src} width={signal.width} height={signal.height} decoding="async" alt="" />
+          </div>
+        ))}
+        <img class="layer-flow" src={flow.src} width={flow.width} height={flow.height} decoding="async" alt="" />
+      </div>
+      <ol class="layer-list">
+        {stack.map(layer=>(
+          <li data-stage>
+            <span>{layer.level}</span>
+            <div>
+              <h3>{layer.title}</h3>
+              <p>{layer.items.map((item,i)=><span>{item}{i<layer.items.length-1 ? ' · ' : ''}</span>)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="governance-line">
+      <h3>一体化管控轴</h3>
+      <ul>{governance.map(g=><li>{g}</li>)}</ul>
+    </div>
+    <p class="tier-line"><span>咨询诊断 / 场景设计 / 定制建设</span> / <span>部署上线 / 运营陪跑 / 能力移交</span></p>
+  </div>
+</section>

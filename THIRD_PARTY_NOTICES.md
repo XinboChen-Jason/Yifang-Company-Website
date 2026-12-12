@@ -23,7 +23,9 @@
 
 `src/assets/modus-2026/` 的九张配图由本轮内置 Image Gen 生成，统一摄影风格，包含独立手机首屏构图。它们是场景示意，不代表真实客户现场、团队照片或历史交付证据。实际尺寸、字节数、文件 hash、alt 与提示词在 `docs/generated-assets.json`；构建生成本地响应式 AVIF/WebP。原始生成结果、设计概念与企业 PDF 不进入产品 Git。旧版 `spatial-sculpture.png` 仅作为历史源素材保留，当前页面不引用、不输出该图。
 
-首页六幅插画取自 OpenAI Image Gen 生成的两张易方首页设计稿，按原尺寸提取并以无损 WebP 提供。尺寸、来源、用途描述和哈希见 `docs/home-illustrations.json`。业务标题、五层名称和案例要点均以独立文字呈现。内页沿用原配图。
+首页六幅插画取自 OpenAI Image Gen 生成的两张易方首页设计稿，按原尺寸提取并以无损 WebP 提供。尺寸、来源、用途描述和哈希见 `docs/home-illustrations.json`。业务标题、五层名称和案例要点均以独立文字呈现。
+
+业务能力、合作方式与关于易方使用 `src/assets/inner/` 的本地 WebP。三幅玻璃主题首图由 OpenAI Image Gen 生成。四种合作模式和关于页的波纹由项目自绘点阵生成。能力栈复用三张预绘制的矢量图层，滚动只改变高光。素材来源、尺寸与文件校验值见 `docs/inner-illustrations.json`。
 
 首页粒子曲面和光尘由项目的 WebGL 着色器实时绘制，`public/motion/` 的两张 WebP 由同一渲染器离线输出。未分发用户参考图，无需外部动画、视频或渲染服务。
 

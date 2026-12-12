@@ -32,12 +32,34 @@
   document.querySelectorAll<HTMLDetailsElement>('.smooth-details').forEach(details=>{
     const summary=details.querySelector('summary'),panel=details.querySelector<HTMLElement>('.details-panel');
     if(!summary||!panel)return;
-    let animation:Animation|undefined;let expanded=details.open;
+    const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+    let animation:Animation|undefined;
+    let expanded=details.open;
+    const finish=()=>{
+      animation?.cancel();
+      animation=undefined;
+      details.open=expanded;
+      details.classList.remove('is-closing');
+      panel.inert=false;
+    };
+    reduced.addEventListener?.('change',()=>{if(animation&&reduced.matches)finish();});
     summary.addEventListener('click',e=>{
-      if(matchMedia('(prefers-reduced-motion:reduce)').matches||!panel.animate)return;
-      e.preventDefault();const from=details.open?panel.getBoundingClientRect().height:0;animation?.cancel();expanded=!expanded;details.open=true;panel.inert=!expanded;
-      animation=panel.animate([{height:`${from}px`,opacity:from===0?0:1},{height:`${expanded?panel.scrollHeight:0}px`,opacity:expanded?1:0}],{duration:expanded?420:300,easing:'cubic-bezier(.22,1,.36,1)'});
-      const current=animation;current.onfinish=()=>{if(animation!==current)return;details.open=expanded;animation=undefined;};
+      if(reduced.matches||!panel.animate)return;
+      e.preventDefault();
+      // On a quick reversal start at the visible frame, including its opacity.
+      const from=details.open?panel.getBoundingClientRect().height:0;
+      const opacity=details.open?Number(getComputedStyle(panel).opacity):0;
+      expanded=animation?!expanded:!details.open;
+      animation?.cancel();
+      details.open=true;
+      details.classList.toggle('is-closing',!expanded);
+      panel.inert=!expanded;
+      animation=panel.animate([
+        {height:`${from}px`,opacity},
+        {height:`${expanded?panel.scrollHeight:0}px`,opacity:expanded?1:0}
+      ],{duration:expanded?360:240,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+      const current=animation;
+      current.onfinish=()=>{if(animation===current)finish();};
     });
   });
   const top=document.querySelector<HTMLElement>('.back-top');

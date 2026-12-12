@@ -1,0 +1,49 @@
+---
+import systems from '../assets/inner/modus-systems.webp';
+import passage from '../assets/inner/modus-passage.webp';
+import fold from '../assets/inner/modus-fold.webp';
+import Arrow from './Arrow.astro';
+import '../styles/inner.css';
+
+const pieces = {
+  capabilities: {
+    art: systems, alt: '透明模块拼成系统，蓝色数据通道贯穿其中',
+    line: 'M142 1001 C260 1002 356 910 465 814 S605 785 725 660 S835 437 887 354 Q960 308 1076 230'
+  },
+  approach: {
+    art: passage, alt: '数据流依次穿过三道玻璃圆环',
+    line: 'M106 861 C286 919 371 780 486 711 C667 607 672 691 810 538 S1007 402 1113 366'
+  },
+  about: {
+    art: fold, alt: '一片蓝色光学玻璃沿折痕向上展开',
+    line: 'M500 926 L779 426 L1053 209'
+  }
+};
+interface Props {
+  page: keyof typeof pieces;
+  primary: [string,string];
+  secondary: [string,string];
+}
+const {page,primary,secondary}=Astro.props;
+const {art,alt,line}=pieces[page];
+---
+<section id={page} class="intro-stage wrap" aria-labelledby="intro-title">
+  <div class="company-copy">
+    <h1 id="intro-title"><slot name="heading" /></h1>
+    <p class="intro-description"><slot /></p>
+    <div class="intro-actions">
+      <a class="down-link" href={primary[0]}>
+        <span aria-hidden="true"><Arrow /></span>{primary[1]}
+      </a>
+      <a class="inline-link" href={secondary[0]}>{secondary[1]} <Arrow /></a>
+    </div>
+  </div>
+  <div class="intro-figure">
+    <div class="intro-object">
+      <img src={art.src} width={art.width} height={art.height} alt={alt} loading="eager" fetchpriority="high" decoding="async" />
+      <svg viewBox="0 0 1254 1254" aria-hidden="true">
+        <path pathLength="100" d={line} fill="none" stroke="white" stroke-linecap="round" stroke-width="5" />
+      </svg>
+    </div>
+  </div>
+</section>
