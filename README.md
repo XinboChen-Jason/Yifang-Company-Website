@@ -1,6 +1,6 @@
 # 易方 MODUS 企业官网
 
-企业介绍与案例 PDF 是全站内容基准。首页使用全屏实时粒子曲面、白底透明插画和固定中文导航。首页视觉与动效规则见 [首页设计说明](docs/home/DESIGN.md)。
+企业介绍与案例 PDF 是全站内容基准。首页使用全屏实时粒子曲面、设计原稿中的六幅白底插画和固定中文导航。首页视觉与动效规则见 [首页设计说明](docs/home/DESIGN.md)。
 
 包含首页、关于易方、业务能力、合作方式、场景目录及十篇详情，共 15 页。关于页集中展示企业定位、方法理念、三条承诺与团队履历；首页保留摘要入口。案例为 PDF 的场景 playbook，解释痛点、交付链路与验收口径，不声称真实客户成绩。联系方式继续占位；没有业务表单、统计、远程字体或外部访客依赖。图片由 Image Gen 生成，标明为场景示意。
 
@@ -27,7 +27,7 @@ npm run preview -- --host 127.0.0.1 --port 4323
 | `src/components/` | 导航、页尾、图片、架构、流程、场景卡片和渐进交互 |
 | `src/styles/theme.css` | 蓝白设计系统、响应布局、状态与减少动态效果 |
 | `src/assets/modus-2026/` | 公司与场景内页配图，含存档的旧版首屏素材 |
-| `src/assets/home/`、`docs/home-illustrations.json` | 首页六张透明插图和资源信息 |
+| `src/assets/home/`、`docs/home-illustrations.json` | 首页六张无损插图和资源信息 |
 | `src/scripts/`、`public/motion/` | 首屏粒子场与同源静态首帧 |
 | `docs/generated-assets.json` | 图片来源、提示词、实际尺寸、字节数、哈希和 alt |
 | `docs/font-assets.json` | 固定字体来源、授权、字集与哈希 |

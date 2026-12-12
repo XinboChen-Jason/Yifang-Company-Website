@@ -1,0 +1,8 @@
+---
+interface Props {
+  art: ImageMetadata;
+}
+const { art } = Astro.props;
+// Keep the original design pixels. The adjacent heading identifies each illustration.
+---
+<img src={art.src} width={art.width} height={art.height} alt="" decoding="async" loading="lazy" />

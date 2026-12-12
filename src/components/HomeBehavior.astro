@@ -4,6 +4,26 @@
   const hero = root.querySelector<HTMLElement>('#home')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const scenes = [...root.querySelectorAll<HTMLElement>('[data-depth]')];
+  // Native lazy loading can fetch both large illustrations during the hero.
+  // The wrappers reserve their exact size while the visitor approaches.
+  function showArt(box: Element) {
+    const template = box.querySelector('template');
+    if (template) template.replaceWith(template.content);
+  }
+  const artObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries, observer) => {
+        for (const {target, isIntersecting} of entries) {
+          if (!isIntersecting) continue;
+          observer.unobserve(target);
+          showArt(target);
+        }
+      }, {rootMargin:'360px 0px'})
+    : null;
+  for (const box of root.querySelectorAll('.service-art')) {
+    if (artObserver) artObserver.observe(box);
+    else showArt(box);
+  }
+
   let queued = false;
   function position() {
     queued = false;

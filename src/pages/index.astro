@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import HomeIllustration from '../components/HomeIllustration.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Arrow from '../components/Arrow.astro';
 import ScenarioCards from '../components/ScenarioCards.astro';
@@ -62,10 +62,10 @@ const services = [
           <ul class="service-points">{service.points.map(point => <li>{point}</li>)}</ul>
           <a class="inline-link" href={`${base}capabilities/#${service.link}`}>{service.action} <Arrow /></a>
         </div>
-        <div class="service-art" data-depth="illustration">
-          <Picture src={service.art} alt="" formats={['avif']} fallbackFormat="webp"
-            widths={[420,640,900,1152,1440]} sizes="(max-width:767px) 94vw, (max-width:1440px) 51vw, 730px"
-            quality={82} loading="lazy" decoding="async" />
+        <div class="service-art" data-depth="illustration"
+          style={{ aspectRatio: `${service.art.width} / ${service.art.height}`, maxWidth: `${service.art.width}px` }}>
+          <template><HomeIllustration art={service.art} /></template>
+          <noscript><HomeIllustration art={service.art} /></noscript>
         </div>
       </div>
     ))}

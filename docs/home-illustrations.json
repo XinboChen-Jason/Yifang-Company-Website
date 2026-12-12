@@ -1,53 +1,53 @@
 {
-  "source": "OpenAI Image Gen, 2026-12-12. Original transparent 3D conceptual illustrations for 易方 MODUS. Self-hosted WebP with preserved alpha.",
+  "source": "OpenAI Image Gen, 2026-12-12. Artwork extracted at original resolution from the two MODUS homepage design sheets. Lossless WebP, with all labels and leader lines rendered separately in HTML and CSS.",
   "assets": [
     {
       "name": "agent-orbits",
-      "alt": "围绕蓝色粒子核心的透明轨道与智能体节点",
-      "width": 1536,
-      "height": 1024,
-      "size": 436342,
-      "sha256": "b7ca934f9e0b7e4b58c6b20947e75b5b2395c33c6a3f5ebcaa61f4174a2fa0ce"
+      "alt": "环绕蓝色粒子核心的玻璃轨道与智能体节点",
+      "width": 606,
+      "height": 596,
+      "size": 305688,
+      "sha256": "3120a0d560697db51bb98b40c9348bb53ba3d5983108a6ae38c7711b01fe1bff"
     },
     {
       "name": "system-bridge",
-      "alt": "多条数据通道连接定制软件模块和企业系统",
-      "width": 1536,
-      "height": 1024,
-      "size": 298218,
-      "sha256": "74e6fcf9220804a3d9432bb8b8529a3ccc4ac38745564006f674f662afb9d826"
+      "alt": "三面弧形玻璃屏与蓝色数据立方体",
+      "width": 560,
+      "height": 582,
+      "size": 252614,
+      "sha256": "efe19c07ad56bf87385f853afa28144450cadf3269f560113fa67b31da76bbd3"
     },
     {
       "name": "engineering",
       "alt": "工艺图纸上方的精密齿轮",
-      "width": 1536,
-      "height": 1024,
-      "size": 289598,
-      "sha256": "1cb886fc3f061ad38d01a6a38510af8d387c3920f33f448ccd5ff765a98b84a9"
+      "width": 440,
+      "height": 252,
+      "size": 83430,
+      "sha256": "1bd4e0ee01b167a6bcb2f3b01b6806b19d511ef001ab80af05ad8eafbfe6b171"
     },
     {
       "name": "campus",
       "alt": "数据流联通的园区楼宇",
-      "width": 1536,
-      "height": 1024,
-      "size": 319196,
-      "sha256": "70dd15973fbb75ffe7f06edf19c31abb1bac65edd2285a0b5dbc1f64e89382aa"
+      "width": 440,
+      "height": 252,
+      "size": 95862,
+      "sha256": "b32e7b3bf5b3cd43669a28ecd2962073b4a26c904bfa0f273a88e5a544898dbb"
     },
     {
       "name": "insights",
-      "alt": "汇集多方经营数据的分析图表",
-      "width": 1536,
-      "height": 1024,
-      "size": 223584,
-      "sha256": "ffa65e878a0259d2ec6cac596f6ceb43a14b9b1937458b69d06eee02d4a63243"
+      "alt": "带有蓝色粒子曲线的玻璃柱状图",
+      "width": 440,
+      "height": 252,
+      "size": 71140,
+      "sha256": "c3bdbf9e8a182334ac999a5f246845829797fd289b42b65abb935c43d2be3b1f"
     },
     {
       "name": "five-layers",
-      "alt": "连续数据流穿过五层悬浮的透明架构",
-      "width": 1254,
-      "height": 1254,
-      "size": 296298,
-      "sha256": "6fbabe3599bd978f7f88c175f031669c3de6d8ca7dabdf31d7490533928ec71b"
+      "alt": "粒子流穿过五层悬浮玻璃层板",
+      "width": 480,
+      "height": 502,
+      "size": 197602,
+      "sha256": "58452f7beb20885527ebc660c3d2f0c41b423a46932daee38e75e9f100be121f"
     }
   ]
 }
