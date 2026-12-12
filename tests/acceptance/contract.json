@@ -36,7 +36,12 @@
       "path": "#contact"
     }
   ],
-  "contactPlaceholder": "联系方式即将更新",
+  "contact": {
+    "phone": "17792951092",
+    "qr": "brand/wechat.png",
+    "qrSha256": "1bbe21a7b82865ce4f9d60f1de71c66b166a68afd6789d7bc20a4f0770be4084",
+    "copyright": "© 2026 深圳市易方化科技有限公司"
+  },
   "team": [
     {
       "name": "陈欣博",

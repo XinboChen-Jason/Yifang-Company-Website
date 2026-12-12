@@ -196,15 +196,9 @@
 .detail-cover figure { text-align: center }
 .detail-cover figcaption {
   margin-top: 20px;
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  gap: 6px 18px;
-  flex-wrap: wrap;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
 }
-.detail-cover [lang] { font-size: 11px }
 .case-issues {
   border-top: 1px solid var(--line);
   display: grid;
@@ -362,7 +356,7 @@
   .detail-cover .cover-summary { max-width: 36em; padding-right: 0 }
   .industry-tags { margin-top: 13px }
   .cover-links { gap: 10px 26px; margin-top: 18px }
-  .detail-cover figcaption { margin-top: 14px; gap: 2px 10px; font-size: 11px }
+  .detail-cover figcaption { margin-top: 14px }
   .detail-cover [lang] { letter-spacing: .065em }
   .case-issues { grid-template-columns: 1fr; gap: 24px; padding-top: 38px }
   .case-issues h2 { font-size: 26px }

@@ -4,6 +4,8 @@
 
 ## 内容位置
 
+- 联系电话和版权文案在 `src/data/content.ts` 的 `site.contact`。页脚引用 `public/brand/wechat.png` 原图，不做裁切或重绘。公开前同步核对 `tests/acceptance/contract.json` 中的号码、版权、图片路径及 SHA-256，确保未公开其他联系方式。
+- 所有“联系我们”入口均指向首页页脚中的 `#contact`。变更页脚后检查手机菜单和小屏高度，确认扫码区域与拨号链接一起可见。
 - `src/data/content.ts`：公司介绍、六项能力、五层架构、交付步骤、合作模式、团队和交付纪律。
 - `src/data/scenarios.ts`：十个场景的标题、行业、典型痛点、四步交付链路、交付物、验收指标和判断边界。`page` 为内部维护用的 PDF 来源页码。
 - 场景目录和十个详情页共用 `src/components/CaseArt.astro`。目录封面使用 `collection`，各场景按 `slug` 关联 `src/assets/cases/` 中的插图。替换时同步核对替代文本及 `docs/case-illustrations.json`。构建时会生成适配首图、目录和相邻场景入口的多种尺寸。
@@ -12,7 +14,7 @@
 - 首页文字在 `src/data/content.ts` 的 `site.hero` 和 `src/pages/index.astro`。六张插画按原稿像素提取为无损 WebP，保留投影与留白。更新时同步修改 `docs/home-illustrations.json`，检查构建产物与插画的 SHA-256 一致。五层名称来自结构化数据。更换层板插图时，在 `HomeStack.astro` 的 `plateCenters` 中按 L5 至 L1 填写各层引线在原图中的纵坐标。
 - 首页动效和手机布局见 [首页设计说明](home/DESIGN.md)。修改粒子算法后运行 `node docs/render-field.mjs`，从同一渲染器更新两张 WebP 首帧。需要 Node 24 和本地 Chrome，可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定浏览器路径。常规构建直接使用已提交的首帧。
 
-场景不是已披露客户成绩。不要添加虚构客户名称、推荐语、效率百分比或无依据的规模数字。验收指标描述衡量口径，不代表已经达到某个数值。两位团队成员姓名、职务和履历已获公开许可，仅在 `about/#team` 展示；首页只保留企业简介和入口，其他个人信息与联系方式继续保护。
+场景不是已披露客户成绩。不要添加虚构客户名称、推荐语、效率百分比或无依据的规模数字。验收指标描述衡量口径，不代表已经达到某个数值。两位团队成员姓名、职务和履历已获公开许可，仅在 `about/#team` 展示；首页只保留企业简介和入口，页脚只展示已核准的企业电话和微信二维码，其他个人信息与联系方式继续保护。
 
 ## 改动步骤
 

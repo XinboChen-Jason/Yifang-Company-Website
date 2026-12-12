@@ -41,7 +41,7 @@ test('all six capability families and twenty-four services come from the PDF',()
 });
 test('all ten scenario stories have their own deliverables, metrics and judgment boundaries',()=>{
  const list=pages.get('cases/index.html');assert.equal((list.match(/class="scenario-card"/g)||[]).length,10);
- for(const item of contract.scenarios){assert.ok(plain(list).includes(item.title));const html=pages.get('cases/'+item.slug+'/index.html');assert.ok(html,item.slug);assert.ok(plain(html).includes(item.title));for(const phrase of ['交付链路','交付物与验收口径','验收关注','清晰的判断','关联能力层','AI 生成场景示意'])assert.ok(plain(html).includes(phrase),item.slug+phrase);assert.equal((html.match(/class="output-number"/g)||[]).length,4);}
+ for(const item of contract.scenarios){assert.ok(plain(list).includes(item.title));const html=pages.get('cases/'+item.slug+'/index.html');assert.ok(html,item.slug);assert.ok(plain(html).includes(item.title));for(const phrase of ['交付链路','交付物与验收口径','验收关注','清晰的判断','关联能力层'])assert.ok(plain(html).includes(phrase),item.slug+phrase);assert.equal((html.match(/class="output-number"/g)||[]).length,4);}
  assert.ok(!pages.has('cases/global-trade/index.html'));assert.doesNotMatch([...pages.values()].map(plain).join(' '),/提升\s*\d+%|降低\s*\d+%|客户评价|合作伙伴标志/);
 });
 test('six delivery stages and four cooperation modes are explicit',()=>{
@@ -49,11 +49,54 @@ test('six delivery stages and four cooperation modes are explicit',()=>{
  for(const title of ['业务诊断','场景定义','方案与原型','建设与集成','上线验证','运营与演进','场景试点','场景包','企业专属系统','长期陪跑'])assert.ok(html.includes(title));
  for(const phrase of ['指标先于开发','评测集与回归','人工复核与权限边界','全链路留痕','数据主权','诚实的能力边界'])assert.ok(html.includes(phrase));
 });
-test('private contacts remain absent and biographies appear only on the About page',async()=>{
+test('only the approved contact appears in each footer and biographies remain exclusive to About',async()=>{
  const about=pages.get('about/index.html'),team=about.match(/<section\b[^>]*id="team"[^>]*>([\s\S]*?)<\/section>/);assert.ok(team);assert.doesNotMatch(home,/id="team"|class="team-member"/);const approved=new Set(contract.team.map(m=>createHash('sha256').update(m.name).digest('hex')));
  for(const member of contract.team)for(const value of [member.name,member.position,member.role])assert.ok(plain(team[1]).includes(value));
- for(const [path,html]of pages){assert.ok(plain(html).includes(contract.contactPlaceholder));assert.doesNotMatch(html,/(?:href|src)="(?:mailto:|tel:)|微信二维码/i);if(path!=='about/index.html'){assert.doesNotMatch(plain(html),/创始人/);for(const member of contract.team)assert.ok(!plain(html).includes(member.name),path);}}
- for(const file of output){if(!['.html','.js','.css','.json','.svg','.txt','.xml'].includes(extname(file)))continue;const content=await readFile(file,'utf8');for(const forbidden of contract.privateIdentityHashes){const scanned=file===resolve(root,'about/index.html')&&approved.has(forbidden.sha256)?content.replace(team[0],''):content;for(let i=0;i<=scanned.length-forbidden.length;i++)if(createHash('sha256').update(scanned.slice(i,i+forbidden.length)).digest('hex')===forbidden.sha256)assert.fail('Private identity emitted: '+relative(root,file));}}
+ const {phone,qr,qrSha256,copyright}=contract.contact;
+ const digest=value=>createHash('sha256').update(value).digest('hex');
+ const qrBytes=await readFile(resolve(root,qr));
+ assert.equal(digest(qrBytes),qrSha256,'The public WeChat image must match the approved PNG');
+ const phoneLink=new RegExp('<a class="footer-phone" href="tel:'+phone+'">联系电话：<span>'+phone+'</span></a>');
+ const contacts=new Map();
+ for(const [path,html]of pages){
+   const footer=html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1];
+   assert.ok(footer,path);
+   const card=footer.match(/<div class="footer-contact" id="contact">([\s\S]*?)<\/div>/)?.[1];
+   assert.ok(card,path);
+   const image=card.match(/<img\b[^>]*class="footer-qr"[^>]*>/)?.[0];
+   assert.ok(image?.includes('src="'+contract.basePath+qr+'"')&&image.includes('alt="易方微信二维码"'),path);
+   const link=card.match(phoneLink)?.[0];
+   assert.ok(link&&card.indexOf(link)>card.indexOf(image),path);
+   assert.equal(html.split(link).length,2,path);
+   assert.equal(html.split(contract.basePath+qr).length,2,path);
+   const other=html.replace(link,'').replace(image,'');
+   assert.doesNotMatch(other,/(?:mailto:|tel:|微信二维码|(?<!\d)1[3-9]\d{9}(?!\d))/i,path);
+   const bottom=footer.match(/<div class="footer-bottom">([\s\S]*?)<\/div>/)?.[1];
+   assert.ok(bottom,path);
+   assert.deepEqual([...bottom.matchAll(/<p\b[^>]*>(.*?)<\/p>/g)].map(m=>plain(m[1])),['易方 MODUS',copyright],path);
+   if(path!=='about/index.html'){
+     assert.doesNotMatch(plain(html),/创始人/);
+     for(const member of contract.team)assert.ok(!plain(html).includes(member.name),path);
+   }
+   contacts.set(resolve(root,path),link);
+ }
+ for(const file of output){
+   if(!['.html','.js','.css','.json','.svg','.txt','.xml'].includes(extname(file)))continue;
+   const content=await readFile(file,'utf8');
+   for(const forbidden of contract.privateIdentityHashes){
+     let scanned=file===resolve(root,'about/index.html')&&approved.has(forbidden.sha256)?content.replace(team[0],''):content;
+     // Only the exact footer link on the fifteen HTML pages may contain this number.
+     if(forbidden.sha256===digest(phone)&&contacts.has(file))scanned=scanned.replace(contacts.get(file),'');
+     for(let i=0;i<=scanned.length-forbidden.length;i++){
+       if(digest(scanned.slice(i,i+forbidden.length))===forbidden.sha256)assert.fail('Private identity emitted: '+relative(root,file));
+     }
+   }
+ }
+});
+test('no obsolete contact or image-generation notices reach the website',()=>{
+ for(const [path,html] of pages){
+   assert.doesNotMatch(html,/联系方式即将更新|场景示意|生成示意|AI\s*生成(?:场景|图像|图片|配图)|配图为\s*AI|AI[- ]generated (?:image|illustration)/i,path);
+ }
 });
 test('company and team entry points resolve to the dedicated About page',()=>{
  const about=pages.get('about/index.html');for(const text of ['面向企业的数字化与 AI 交付服务商','MODUS，拉丁语中的','认识核心团队'])assert.ok(plain(about).includes(text),text);assert.equal((about.match(/COMMITMENT/g)||[]).length,3);
