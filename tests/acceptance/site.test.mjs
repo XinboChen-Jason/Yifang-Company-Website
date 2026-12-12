@@ -10,9 +10,29 @@ const output=await files(root);
 const pages=new Map(await Promise.all(output.filter(p=>extname(p)==='.html').map(async path=>[relative(root,path).replaceAll('\\','/'),await readFile(path,'utf8')])));
 const home=pages.get('index.html');
 const plain=s=>s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
-test('all fifteen pages have Chinese semantic content and unique identity',()=>{
- assert.equal(pages.size,15);
+test('all eighteen pages have Chinese semantic content and unique identity',()=>{
+ assert.equal(pages.size,18);
  for(const [path,html]of pages){assert.match(html,/<html[^>]+lang="zh-CN"/);assert.match(html,/<title[^>]*>[^<]*易方/);assert.equal((html.match(/<h1\b/g)||[]).length,1,path);for(const tag of ['header','main','footer'])assert.match(html,new RegExp('<'+tag+'\\b'));assert.match(html,/<link[^>]+rel="canonical"/);assert.ok(plain(html).length>400);assert.doesNotMatch(html,/<iframe\b|<form\b/i);}
+});
+test('three project studies precede the intact ten-scenario catalogue and keep their own reading order',()=>{
+ const list=pages.get('cases/index.html');
+ assert.ok(list.indexOf('id="projects"')>=0 && list.indexOf('id="projects"')<list.indexOf('id="catalog"'));
+ const projects=[
+  ['order-scheduling','排产与订单协同','SO-2609-0137','99.2%'],
+  ['custom-packaging','定制包装全域销售协同与智能决策中枢','DS-2606-0074','94%'],
+  ['chain-operations','连锁经营全域协同与智能决策中枢','AL-2606-073','4.2 天'],
+ ];
+ const url=slug=>contract.basePath+'cases/projects/'+slug+'/';
+ assert.equal((list.match(/class="project-book"/g)||[]).length,3);
+ for(const [i,[slug,title,record,measure]] of projects.entries()){
+  const html=pages.get('cases/projects/'+slug+'/index.html');
+  assert.ok(html && plain(list).replaceAll(' ','').includes(title) && list.includes('href="'+url(slug)+'"'),slug);
+  for(const phrase of [title,record,measure,'现场调研','运行实录','前后对比','交付验收','验收记录'])assert.ok(plain(html).includes(phrase),slug+' '+phrase);
+  for(const id of ['field','record','results','handover'])assert.ok(html.includes('href="#'+id+'"')&&html.includes('id="'+id+'"'));
+  assert.equal((html.match(/<th scope="row"/g)||[]).length,8);
+  assert.ok(html.includes('href="'+url(projects[(i+1)%projects.length][0])+'" rel="next"'));
+  assert.ok(html.includes('href="'+contract.basePath+'cases/#projects"'));
+ }
 });
 test('hero uses the approved headline and accessible motion with responsive stills',()=>{
  const hero=home.match(/<section\b[^>]*id="home"[^>]*>([\s\S]*?)<\/section>/)[1];
@@ -85,7 +105,7 @@ test('only the approved contact appears in each footer and biographies remain ex
    const content=await readFile(file,'utf8');
    for(const forbidden of contract.privateIdentityHashes){
      let scanned=file===resolve(root,'about/index.html')&&approved.has(forbidden.sha256)?content.replace(team[0],''):content;
-     // Only the exact footer link on the fifteen HTML pages may contain this number.
+     // Only the exact footer link on the eighteen HTML pages may contain this number.
      if(forbidden.sha256===digest(phone)&&contacts.has(file))scanned=scanned.replace(contacts.get(file),'');
      for(let i=0;i<=scanned.length-forbidden.length;i++){
        if(digest(scanned.slice(i,i+forbidden.length))===forbidden.sha256)assert.fail('Private identity emitted: '+relative(root,file));

@@ -1,0 +1,152 @@
+---
+import type { Project } from '../data/projects';
+import { studies } from '../data/studies';
+
+interface Props { project: Project }
+const { project } = Astro.props;
+const kind = project.slug;
+const times = studies['custom-packaging'].measures.slice(1, 5);
+---
+<section class="work-record" id="record" aria-labelledby="record-title">
+  <div class="wrap record-spread">
+    {kind === 'order-scheduling' && (
+      <>
+        <div class="record-copy">
+          <h2 id="record-title">还差四项物料，<br />这张单能排吗？</h2>
+          <p>订单 SO-2609-0137 要生产 1,200 套 A-120。48 项物料中，仓库能直接满足 44 项。采购台账显示，两项在途物料将在 6 月 15 日到货。剩下两项，系统找到了替代关系 R-07 和 R-12。</p>
+          <p>智能体从技术文档中找出性能差异，附上物料编码和原文依据。采购确认替代方案后，订单从「可替代」转为「齐套」。核对用时 5 分钟。</p>
+        </div>
+        <figure class="record-figure">
+          <figcaption>物料清单核对 <span>48 项</span></figcaption>
+          <div class="bom-grid" aria-hidden="true">
+            {Array.from({length:48}, (_, i) => <i class={i < 44 ? 'stock' : i < 46 ? 'transit' : 'replace'} style={`--sequence:${i}`} />)}
+          </div>
+          <ul class="stock-key">
+            <li><i class="stock"></i>库存满足 44</li>
+            <li><i class="transit"></i>在途 2</li>
+            <li><i class="replace"></i>替代 2</li>
+          </ul>
+          <p class="record-end">排产单 PP-2609-0081 经计划主管确认。6 月 16 日，L3 线白班完成这批订单。</p>
+        </figure>
+      </>
+    )}
+    {kind === 'custom-packaging' && (
+      <>
+        <div class="record-copy">
+          <h2 id="record-title">节庆礼盒出图与转稿，<br />从 95 分钟到 20 分钟。</h2>
+          <p>设计单 DS-2606-0074 要做 600 个礼盒。业务员上传参考图，写明尺寸、盒型与烫金要求。AI 生成三版方案，设计师选定一版，逐项核对工艺图层。</p>
+          <p>系统直接从定稿生成刀版与工程文件，工厂技术人员确认设备参数后进入打样。出图沟通和转稿两项加起来，从 95 分钟缩短到 20 分钟。</p>
+        </div>
+        <figure class="record-figure">
+          <figcaption>每单人工耗时 <span>单位为分钟</span></figcaption>
+          <div class="time-key"><span>上线前</span><span>上线后</span></div>
+          <ul class="time-bars">
+            {times.map(([name, before, after]) => (
+              <li>
+                <span>{name}</span>
+                <div>
+                  {[before, after].map(value => (
+                    <div class="time-bar">
+                      <i aria-hidden="true" style={`width:${parseInt(value) * 2}%`}></i>
+                      <b>{parseInt(value)}</b>
+                    </div>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p class="record-end">加上报价和发货通知，四项人工投入合计从 140 分钟缩短到 27 分钟。这里不计生产、物流和等待客户确认的时间。</p>
+        </figure>
+      </>
+    )}
+    {kind === 'chain-operations' && (
+      <>
+        <div class="record-copy">
+          <h2 id="record-title">西城店的营业额，<br />为什么降了 18%？</h2>
+          <p>6 月 15 日，西城店营业额的七日均值环比下降 18%，超过 15% 的告警阈值。系统生成告警 AL-2606-073，区域督导当天收到任务。</p>
+          <p>智能体把天气、周边施工公告、缺货和班次记录放在一起比对。最值得现场核实的两条线索是，招牌餐品连续两天缺货，午市排班少了一人。</p>
+        </div>
+        <figure class="record-figure">
+          <figcaption>西城店处置记录 <span>6 月 15 日至 19 日</span></figcaption>
+          <ol class="alert-log">
+            <li><strong>触发告警</strong><span>七日均值跌幅超过阈值 3 个百分点。</span></li>
+            <li><strong>当日到店</strong><span>督导核实缺货和排班记录，恢复备货，调整午市人手。</span></li>
+            <li><strong>跟踪复核</strong><span>6 月 19 日营业额回到门店均值水平。处置结果与归因依据一并归档。</span></li>
+          </ol>
+          <p class="record-end">干预用时计算到处置完成。营业额何时恢复，另看后续经营数据。</p>
+        </figure>
+      </>
+    )}
+  </div>
+</section>
+<style>
+  .work-record {background:#071a36; color:#fff}
+  .record-spread {
+    display:grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.02fr);
+    gap:clamp(50px,8.4vw,128px);
+    align-items:center;
+    padding-block:var(--chapter-space);
+  }
+  .record-copy h2 {margin-bottom:30px}
+  .record-copy p {color:#d8e5f9; max-width:34em}
+  .record-copy p+p {margin-top:18px}
+  .record-figure {font-size:16px; font-variant-numeric:tabular-nums}
+  figcaption,.time-key {display:flex; align-items:center; gap:18px}
+  figcaption {justify-content:space-between; font-size:20px; font-weight:600; padding-bottom:18px; border-bottom:1px solid #395170}
+  figcaption span {font-size:15px; color:#bdd6ff; font-weight:400}
+  .bom-grid {display:grid; grid-template-columns:repeat(12,1fr); gap:clamp(6px,1vw,15px); margin:30px 0 22px}
+  i.stock,i.transit,i.replace {display:block; aspect-ratio:1; border:2px solid transparent; border-radius:3px}
+  i.stock {background:#518aff}
+  i.transit {border-color:#a4e8ff}
+  i.replace {background:#fff; border-radius:50%}
+  .stock-key, .time-bars, .alert-log {list-style:none; padding:0}
+  .stock-key {display:flex; flex-wrap:wrap; gap:8px 26px}
+  .stock-key li,.time-key span {display:flex; align-items:center; gap:9px; color:#dfebff; font-size:14px}
+  .stock-key i {width:13px}
+  .time-key {justify-content:end; margin-block:18px}
+  .time-key span::before {content:''; width:18px; height:6px; background:#8ba3c3}
+  .time-key span+span::before {background:#6be0ff}
+  .time-bars li {display:grid; grid-template-columns:9em 1fr; gap:14px; align-items:center; margin-block:16px; font-size:15px}
+  .time-bar {display:flex; align-items:center; height:20px; padding-right:30px}
+  .time-bar i {height:8px; background:#8ba3c3; flex:none; transform-origin:left}
+  .time-bar b {margin-left:9px; font:500 14px Inter,sans-serif; color:#c9d9f2}
+  .time-bar+.time-bar i {background:#6be0ff}
+  .time-bar+.time-bar b {color:#90e8ff}
+  .alert-log {margin-top:30px}
+  .alert-log li {display:grid; grid-template-columns:5em 1fr; gap:12px; position:relative; padding:0 0 22px 28px}
+  .alert-log li:last-child {padding-bottom:0}
+  .alert-log li::before {content:''; position:absolute; top:.6em; left:0; width:10px; height:10px; border-radius:50%; background:#88d6ff}
+  .alert-log li:not(:last-child)::after {content:''; position:absolute; width:2px; height:100%; top:.9em; left:4px; background:#588ce0; transform-origin:top}
+  .alert-log span {color:#d8e5f9}
+  .record-end {border-top:1px solid #395170; margin-top:28px; padding-top:20px; color:#bdd6ff; font-size:15px; line-height:1.9}
+  @media (prefers-reduced-motion:no-preference) {
+    :global(.record-shown) .bom-grid i {animation:illuminate .45s ease-out backwards; animation-delay:calc(var(--sequence) * 12ms)}
+    :global(.record-shown) .time-bar i {animation:measure .9s cubic-bezier(.16,1,.3,1)}
+    :global(.record-shown) .alert-log li::after {animation:trace .56s ease-out backwards}
+    :global(.record-shown) .alert-log li:nth-child(2)::after {animation-delay:.48s}
+    @keyframes illuminate {from {opacity:.4; transform:translateY(3px)}}
+    @keyframes measure {from {transform:scaleX(.15)}}
+    @keyframes trace {from {transform:scaleY(0)}}
+  }
+  @media(max-width:980px) {
+    .record-spread {grid-template-columns:1fr; max-width:670px; gap:36px}
+    .record-copy p {max-width:none}
+  }
+  @media(max-width:550px) {
+    .record-copy h2 {margin-bottom:20px}
+    .record-figure, .record-end {font-size:14px}
+    figcaption {font-size:17px; gap:10px}
+    figcaption span {font-size:13px}
+    .stock-key {gap:9px 14px}
+    .stock-key li {gap:6px; font-size:13px}
+    .stock-key i {width:11px}
+    .time-bars li {font-size:14px; grid-template-columns:8.2em 1fr}
+    .alert-log li {padding-left:20px; grid-template-columns:4.3em 1fr}
+    .bom-grid {margin-block:22px 16px}
+  }
+  @media(forced-colors:active) {
+    i.stock,i.replace,.time-bar i,.alert-log li::before {background:CanvasText}
+    i.transit {border-color:CanvasText}
+  }
+</style>

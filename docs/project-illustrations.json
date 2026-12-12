@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "source": "OpenAI Image Gen. Original MODUS optical-glass product illustrations for the project library.",
+  "assets": [
+    {
+      "slug": "order-scheduling",
+      "path": "src/assets/projects/modus-assembly.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 159800,
+      "sha256": "19502d643f6ebf271536e6ab588bfd12ed2aeaf36c5c602a87d90335b9244a8d"
+    },
+    {
+      "slug": "custom-packaging",
+      "path": "src/assets/projects/modus-packaging.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 126820,
+      "sha256": "1787cde1b4c094d57a75058a5309c1b110ad17972e98b921d567857aab7d5d45"
+    },
+    {
+      "slug": "chain-operations",
+      "path": "src/assets/projects/modus-chain.webp",
+      "width": 1440,
+      "height": 960,
+      "bytes": 153452,
+      "sha256": "e6cc819f39afc59515c2bbbb66f2cbe01d0bfd10212e3e647fec60e450b2cd90"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+import assembly from '../assets/projects/modus-assembly.webp';
+import packaging from '../assets/projects/modus-packaging.webp';
+import chain from '../assets/projects/modus-chain.webp';
+
+interface Props {
+  project: Project;
+  cover?: boolean;
+}
+const { project, cover = false } = Astro.props;
+const images = {
+  'order-scheduling': assembly,
+  'custom-packaging': packaging,
+  'chain-operations': chain,
+};
+---
+<Image
+  src={images[project.slug]} alt={project.alt}
+  widths={cover ? [480, 720, 1080, 1440] : [330, 480, 720, 960]}
+  sizes={cover
+    ? '(max-width: 767px) 90vw, (max-width: 1440px) 48vw, 665px'
+    : '(max-width: 767px) 75vw, (max-width: 1440px) 28vw, 390px'}
+  format="webp" quality={88} decoding="async"
+  loading={cover || project.slug === 'order-scheduling' ? 'eager' : 'lazy'}
+  fetchpriority={cover ? 'high' : 'auto'}
+/>

@@ -69,6 +69,36 @@ try{
    await page.getByRole('button',{name:/全部场景/}).click();assert.equal(await page.locator('.scenario-card:not([hidden])').count(),10);assert.equal(new URL(page.url()).searchParams.has('category'),false);
   }else assert.equal(await page.locator('.case-filters').isVisible(),false);
   await page.locator('.scenario-card-link').first().click();assert.ok(page.url().endsWith('/cases/industrial-knowledge/'));await page.locator('.next-story').click();assert.ok(page.url().endsWith('/cases/production-planning/'));await page.locator('.story-navigation .back-link').click();assert.ok(page.url().endsWith('/cases/'));
+  const projectSlugs=['order-scheduling','custom-packaging','chain-operations'];
+  const books=page.locator('.project-book');
+  assert.equal(await books.count(),projectSlugs.length);
+  assert.equal(await page.getByRole('link',{name:/阅读案例/}).count(),3);
+  await books.first().click();
+  for(const slug of projectSlugs){
+    await page.waitForURL(origin+contract.basePath+'cases/projects/'+slug+'/');
+    await page.locator('.study-art img').evaluate(image=>image.decode());
+    assert.equal(await page.locator('.project-data tbody tr').count(),8);
+    assert.equal(await page.locator('.study-contents a').count(),4);
+    if(slug==='custom-packaging'){
+      assert.ok(await page.locator('.time-bars li>span').evaluateAll(labels=>labels.length===4&&labels.every(label=>
+        label.getBoundingClientRect().height<=parseFloat(getComputedStyle(label).lineHeight)+1)));
+      assert.ok(await page.locator('.time-bar').evaluateAll(bars=>bars.length===8&&bars.every(bar=>bar.scrollWidth<=bar.clientWidth+1)));
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Project overflow '+slug);
+    if(variant.name==='390'||variant.name==='1440'||fallback){
+      const example=page.locator('.project-role details').first();
+      const text=example.locator('.details-panel');
+      const toggle=example.locator('summary');
+      await toggle.click();
+      await text.waitFor({state:'visible'});
+      await toggle.click();
+      await text.waitFor({state:'hidden'});
+    }
+    await page.locator('.project-turn [rel="next"]').click();
+  }
+  await page.waitForURL(origin+contract.basePath+'cases/projects/'+projectSlugs[0]+'/');
+  await page.locator('.project-crumb a').click();
+  await page.waitForURL(origin+contract.basePath+'cases/#projects');
   const seen=[];
   for(const slug of (['390','1440'].includes(variant.name)?contract.scenarios.map(x=>x.slug):['smart-campus'])){await load('cases/'+slug+'/');assert.equal(await page.locator('.scenario-workflow li').count(),4);assert.equal(await page.locator('.output-grid>div').count(),4);seen.push(slug);}
   await load('capabilities/');for(const family of contract.capabilities)assert.ok((await page.locator('main').innerText()).includes(family.title));
@@ -93,7 +123,7 @@ try{
   await load('');await page.locator('#about').getByRole('link',{name:'了解易方',exact:true}).click();assert.ok(page.url().endsWith('/about/'));
   await load('');await page.locator('#about').getByRole('link',{name:'认识核心团队',exact:true}).click();assert.ok(page.url().endsWith('/about/#team'));
   assert.deepEqual(errors,[],'Console/runtime errors');assert.deepEqual(missing,[],'Missing assets');assert.deepEqual(external,[],'External visitor requests');
-  receipts.push({variant:variant.name,viewport:[variant.width,variant.height],metrics,status:'passed',casesChecked:seen,menu:'passed',filters:variant.javaScriptEnabled===false?'no-JS all visible':'passed with URL restore',interactionPath:'home -> library -> filter -> detail -> next -> list; delivery disclosure open/close; home nav -> about -> team -> delivery discipline -> team; footer and home summary -> about',errors,missing,external});await context.close();console.log('passed',variant.name);
+  receipts.push({variant:variant.name,viewport:[variant.width,variant.height],metrics,status:'passed',casesChecked:seen,projectsChecked:projectSlugs,menu:'passed',filters:variant.javaScriptEnabled===false?'no-JS all visible':'passed with URL restore',interactionPath:'home -> library -> filter -> detail -> next -> list; delivery disclosure open/close; home nav -> about -> team -> delivery discipline -> team; footer and home summary -> about',errors,missing,external});await context.close();console.log('passed',variant.name);
  }
  await writeFile(resolve(evidence,fallback?'fallbacks.json':'browser.json'),JSON.stringify({schemaVersion:2,basePath:contract.basePath,browser:'Chrome through Playwright. Viewport emulation only.',realWechatTested:false,checks:receipts},null,2)+'\n');
  console.log('Protected browser checks passed: '+receipts.length+' scenarios.');

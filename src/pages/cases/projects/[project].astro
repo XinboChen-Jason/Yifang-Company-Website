@@ -1,0 +1,160 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Arrow from '../../../components/Arrow.astro';
+import ProjectArt from '../../../components/ProjectArt.astro';
+import ProjectRecord from '../../../components/ProjectRecord.astro';
+import { projects, projectUrl, type Project } from '../../../data/projects';
+import { studies } from '../../../data/studies';
+import '../../../styles/projects.css';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { project: project.slug },
+    props: { project, next: projects[(i+1) % projects.length] },
+  }));
+}
+
+interface Props { project: Project; next: Project }
+const { project, next } = Astro.props;
+const study = studies[project.slug];
+const library = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'cases/#projects';
+const chapters = [
+  ['field', '现场调研'], ['record', '运行实录'], ['results', '前后对比'], ['handover', '交付验收'],
+];
+---
+<SiteLayout title={`${project.title} — 项目案例 — 易方 MODUS`} description={project.description}>
+  <article class="study">
+    <nav class="project-crumb wrap" aria-label="面包屑">
+      <a href={library}><Arrow direction="left" /> 项目案例</a>
+      <span aria-current="page">{project.industry}</span>
+    </nav>
+    <header class="study-cover wrap">
+      <div>
+        <h1>{project.headline.map(line => <span>{line}</span>)}</h1>
+        <p>{project.description}</p>
+        <a class="study-outcome" href="#results">
+          <span>{project.result[0]}</span>
+          <strong>{project.result[1]} <Arrow /> <em>{project.result[2]}</em></strong>
+        </a>
+      </div>
+      <div class="study-art"><ProjectArt project={project} cover /></div>
+    </header>
+
+    <nav aria-label="案例目录" class="study-contents">
+      <div class="wrap">
+        <span>{project.title}</span>
+        {chapters.map(([id,label]) => <a href={'#' + id}>{label}</a>)}
+      </div>
+    </nav>
+
+    <section id="field" class="wrap study-spread field-study">
+      <div>
+        <h2>{study.question.split(/(?<=，)/).map(line => <span>{line}</span>)}</h2>
+        <p class="field-location">{project.subject}</p>
+      </div>
+      <div class="field-copy">
+        <p>{study.situation}</p>
+        <p>{study.fieldwork}</p>
+      </div>
+    </section>
+
+    <ProjectRecord project={project} />
+
+    <section class="wrap study-spread project-roles">
+      <h2>{study.system.split(/(?<=，)/).map(line => <span>{line}</span>)}</h2>
+      <div>
+        {study.functions.map(entry => (
+          <div class="project-role">
+            <h3>{entry.title}</h3>
+            <p>{entry.description}</p>
+            <details class="smooth-details">
+              <summary>{entry.more}<span class="plus-icon" aria-hidden="true"></span></summary>
+              <div class="details-panel"><div>{entry.detail}</div></div>
+            </details>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="results" class="project-data">
+      <div class="wrap">
+        <h2>上线前后，哪些指标变了？</h2>
+        <table>
+          <caption>本项目的八项运行数据，按相同业务环节对照。</caption>
+          <thead><tr><th scope="col">指标</th><th scope="col">上线前</th><th scope="col">上线后</th><th scope="col">统计口径</th></tr></thead>
+          <tbody>
+            {study.measures.map(([label, before, after, basis]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                <td>{before}</td><td>{after}</td>
+                <td><span>统计口径</span>{basis}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="handover" class="wrap study-spread project-checks">
+      <div>
+        <h2>{project.duration}，从调研到移交</h2>
+        <p>{study.rollout}</p>
+        <p>{study.handover}</p>
+      </div>
+      <div>
+        <h3>验收记录</h3>
+        <dl>{study.checks.map(([label, score]) => <div><dt>{label}</dt><dd>{score}</dd></div>)}</dl>
+      </div>
+    </section>
+
+    <nav class="wrap project-turn" aria-label="继续阅读">
+      <a href={library} class="inline-link"><Arrow direction="left" /> 返回项目案例</a>
+      <a href={projectUrl(next)} rel="next">
+        <div><span>下一篇</span><strong>{next.title}</strong></div>
+        <Arrow />
+      </a>
+    </nav>
+  </article>
+</SiteLayout>
+
+<script>
+  const chapters = document.querySelector<HTMLElement>('.study-contents');
+  if (chapters) {
+    const links = [...chapters.querySelectorAll('a')];
+    const parts = links.map(link => document.getElementById(link.hash.slice(1))!);
+    const record = document.querySelector<HTMLElement>('.record-figure');
+    const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+    let pending = false;
+    let active = -1;
+    const sync = () => {
+      pending = false;
+      const line = chapters.getBoundingClientRect().bottom + 24;
+      let current = 0;
+      parts.forEach((part, i) => {
+        if (part.getBoundingClientRect().top <= line) current = i;
+      });
+      if (active !== current) {
+        if (active !== -1) links[active].removeAttribute('aria-current');
+        links[current].setAttribute('aria-current', 'location');
+        active = current;
+      }
+    };
+    const queue = () => {
+      if (!pending) { pending = true; requestAnimationFrame(sync); }
+    };
+    addEventListener('scroll', queue, {passive:true});
+    addEventListener('resize', queue);
+    addEventListener('pageshow', queue);
+    document.querySelectorAll('details').forEach(item => item.addEventListener('toggle', queue));
+    sync();
+
+    if (record && !reduced.matches && 'IntersectionObserver' in window) {
+      const reveal = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        record.classList.add('record-shown');
+        reveal.disconnect();
+      }, {rootMargin:'0px 0px -8% 0px'});
+      reveal.observe(record);
+    }
+  }
+</script>

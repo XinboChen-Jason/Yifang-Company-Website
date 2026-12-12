@@ -1,8 +1,12 @@
 # 文案、场景与图片维护
 
-公开内容以负责人提供的 2026 企业介绍与案例 PDF 为准。原始 PDF 留在产品 Git 外。非技术负责人可给 Codex 具体修改要求，由 Codex 编辑、构建并展示预览后再决定发布。
+企业介绍与十个场景以负责人提供的 2026 企业介绍与案例 PDF 为准。三篇项目案例分别取材于负责人提供的项目材料。原始材料留在产品 Git 外。当前 GitHub 仓库和 Pages 用于公开预览，CloudBase 正式站需负责人另行确认后再更新。
 
 ## 内容位置
+
+- 项目案例在 `cases/#projects`，与下方十个场景分开维护。标题、摘要、配图描述及阅读顺序在 `src/data/projects.ts`，调研、岗位分工、八项运行数据和验收记录在 `src/data/studies.ts`。
+- `src/components/ProjectRecord.astro` 展示物料核对、人工耗时和门店告警。修改数字时同步核对目录摘要、首屏结果、运行实录和对照表。包装项目的合计仅计算四项人工投入。连锁项目的干预时长统计到处置完成。
+- 三幅配图存放在 `src/assets/projects/`，由 `src/components/ProjectArt.astro` 生成不同尺寸。替换后同步更新 `docs/project-illustrations.json`。
 
 - 联系电话和版权文案在 `src/data/content.ts` 的 `site.contact`。页脚引用 `public/brand/wechat.png` 原图，不做裁切或重绘。公开前同步核对 `tests/acceptance/contract.json` 中的号码、版权、图片路径及 SHA-256，确保未公开其他联系方式。
 - 所有“联系我们”入口均指向首页页脚中的 `#contact`。变更页脚后检查手机菜单和小屏高度，确认扫码区域与拨号链接一起可见。
