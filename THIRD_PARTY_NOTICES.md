@@ -21,7 +21,9 @@
 
 `public/brand/` 的原始 SVG 来自 owner 确认的品牌输入，原件来源与交付 hash 对照在 `docs/brand-assets.json`。本轮添加蓝色变体：保留原始几何与文字，将强调色改为新 PDF 的蓝色，视框裁去空白；白色变体的主色同步为纯白。具体源文件、改动与 hash 见 `docs/brand-variants.json`。未重新生成标志或引入整套私有素材包。SVG 内的文字有系统字体回退。
 
-`src/assets/modus-2026/` 的九张配图由本轮内置 Image Gen 生成，统一摄影风格，包含独立手机首屏构图。它们是场景示意，不代表真实客户现场、团队照片或历史交付证据。实际尺寸、字节数、文件 hash、alt 与提示词在 `docs/generated-assets.json`；构建生成本地响应式 AVIF/WebP。原始生成结果、设计概念与企业 PDF 不进入产品 Git。旧版 `spatial-sculpture.png` 仅作为历史源素材保留，当前页面不引用、不输出该图。
+旧版摄影风格配图保留在 `src/assets/modus-2026/`，来源与尺寸记录在 `docs/generated-assets.json`。原始生成结果、设计概念与企业 PDF 不进入产品 Git。
+
+场景目录的玻璃书和十个业务场景的主题插图由 OpenAI Image Gen 生成，作为行业示意使用。交付链路的点阵光带由项目自行绘制。文件位于 `src/assets/cases/`，来源、尺寸和 SHA-256 见 `docs/case-illustrations.json`。插图不代表客户现场或已经取得的交付成果。
 
 首页六幅插画取自 OpenAI Image Gen 生成的两张易方首页设计稿，按原尺寸提取并以无损 WebP 提供。尺寸、来源、用途描述和哈希见 `docs/home-illustrations.json`。业务标题、五层名称和案例要点均以独立文字呈现。
 

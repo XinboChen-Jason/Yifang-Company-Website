@@ -1,0 +1,83 @@
+<script>
+  const reduced=matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
+  const cover=document.querySelector<HTMLElement>('.case-cover');
+  const artwork=cover?.querySelector<HTMLElement>('.cover-art');
+  const workflow=document.querySelector<HTMLElement>('.scenario-workflow');
+  const catalog=document.querySelector<HTMLElement>('#catalog');
+  const filters=document.querySelector<HTMLElement>('[data-case-filters]');
+
+  if(cover && artwork){
+    let queued=false;
+    const place=()=>{
+      queued=false;
+      const box=cover.getBoundingClientRect();
+      if(box.bottom<0 || box.top>innerHeight)return;
+      const ratio=Math.max(0,-box.top/box.height);
+      artwork.style.setProperty('--offset',reduced.matches ? '0px' : Math.round(ratio*30)+'px');
+    };
+    const schedule=()=>{
+      if(!queued){queued=true;requestAnimationFrame(place);}
+    };
+    addEventListener('scroll',schedule,{passive:true});
+    addEventListener('resize',schedule);
+    addEventListener('pageshow',schedule);
+    reduced.addEventListener?.('change',schedule);
+    place();
+  }
+
+  // The full path remains visible without motion or IntersectionObserver.
+  if(workflow && !reduced.matches && 'IntersectionObserver' in window){
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      observer.disconnect();
+      workflow.classList.add('trace-path');
+    },{rootMargin:'0px 0px -15% 0px'});
+    observer.observe(workflow);
+  }
+
+  if(catalog && filters){
+    const buttons=[...filters.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const cards=[...catalog.querySelectorAll<HTMLElement>('.scenario-card[data-category]')];
+    const counter=catalog.querySelector<HTMLElement>('[data-result-count]');
+    const all=buttons[0].dataset.filter!;
+    const firstPair=()=>cards.filter(card=>!card.hidden).slice(0,2);
+    function select(category:string){
+      const chosen=buttons.some(b=>b.dataset.filter===category)?category:all;
+      let count=0;
+      for(const card of cards){
+        card.hidden=chosen!==all && chosen!==card.dataset.category;
+        if(!card.hidden)count++;
+      }
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===chosen)));
+      if(counter)counter.textContent=count+' 个场景';
+    }
+    filters.hidden=false;
+    for(const button of buttons){
+      button.addEventListener('click',()=>{
+        const pinned=catalog.getBoundingClientRect().top<filters.getBoundingClientRect().top-2;
+        const changed=button.getAttribute('aria-pressed')!=='true';
+        const previous=firstPair();
+        if(changed){
+          const category=button.dataset.filter!;
+          const url=new URL(location.href);
+          if(category===all)url.searchParams.delete('category');
+          else url.searchParams.set('category',category);
+          history.pushState({},'',url);
+          select(category);
+        }
+        // When switching deep in the sticky index, show the first matching pair.
+        if(pinned)catalog.scrollIntoView({behavior:'instant',block:'start'});
+        if(changed&&!reduced.matches){
+          for(const [index,card] of firstPair().entries()){
+            if(previous[index]===card)continue;
+            card.animate?.([{opacity:.72,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],
+              {duration:280,easing:'cubic-bezier(.2,.78,.2,1)'});
+          }
+        }
+      });
+    }
+    const restore=()=>select(new URL(location.href).searchParams.get('category')||all);
+    restore();
+    addEventListener('popstate',restore);
+  }
+</script>

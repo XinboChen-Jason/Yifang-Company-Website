@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "source": "OpenAI Image Gen. Original optical-glass illustrations created for MODUS. Illustrative scenarios, no customer depictions.",
+  "track": {
+    "source": "MODUS procedural point field",
+    "name": "modus-route",
+    "path": "src/assets/cases/modus-route.webp",
+    "width": 2400,
+    "height": 360,
+    "bytes": 59188,
+    "sha256": "e64d953ec2e1002b81bf3a774a0da4684ee455c38acd921e4e8461eba1be9cf6"
+  },
+  "assets": [
+    {
+      "slug": "collection",
+      "name": "modus-collection",
+      "path": "src/assets/cases/modus-collection.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 94202,
+      "sha256": "516e1c930a7b89cf27d80b6c5c39d6ce55a3e5374b85294e054c256bd2fd7baa"
+    },
+    {
+      "slug": "industrial-knowledge",
+      "name": "modus-industrial-knowledge",
+      "path": "src/assets/cases/modus-industrial-knowledge.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 127734,
+      "sha256": "68400942f9cc8e9739c6880dc26d950828922f0f076d435b65d38ac94805d183"
+    },
+    {
+      "slug": "production-planning",
+      "name": "modus-production-planning",
+      "path": "src/assets/cases/modus-production-planning.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 83394,
+      "sha256": "01d0daa1d4a1f678df005fb68b32554cdb961f9f4f2033b736eba5d9ee115ff0"
+    },
+    {
+      "slug": "smart-campus",
+      "name": "modus-smart-campus",
+      "path": "src/assets/cases/modus-smart-campus.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 153994,
+      "sha256": "811d6619efe30323422710cb122542658dd9eef05781afca78631e73e7aa6827"
+    },
+    {
+      "slug": "enterprise-brain",
+      "name": "modus-enterprise-brain",
+      "path": "src/assets/cases/modus-enterprise-brain.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 132980,
+      "sha256": "4afec1319f24163033c0357e16a2d66ae15898973a1619aa24b640c25a17dd65"
+    },
+    {
+      "slug": "business-insight",
+      "name": "modus-business-insight",
+      "path": "src/assets/cases/modus-business-insight.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 93518,
+      "sha256": "3bcfc40b3a7601c4144eb3f4079b7f4e43af92dace72ecab86ec30189f2719d8"
+    },
+    {
+      "slug": "field-service",
+      "name": "modus-field-service",
+      "path": "src/assets/cases/modus-field-service.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 134136,
+      "sha256": "80b923158ac3d9a12eaa724cb5e9b271a2f0bbd7f569b5258d1a0778143ff41e"
+    },
+    {
+      "slug": "supply-chain",
+      "name": "modus-supply-chain",
+      "path": "src/assets/cases/modus-supply-chain.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 177526,
+      "sha256": "24aa0048f74899244948d4daa33f47327438ca0bef1b5b237c6cf43e066a14e7"
+    },
+    {
+      "slug": "content-operations",
+      "name": "modus-content-operations",
+      "path": "src/assets/cases/modus-content-operations.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 84764,
+      "sha256": "986e289fbe52c9e22a2c1d049927b8710bb28f5b7393833ce5aa03047ef927e4"
+    },
+    {
+      "slug": "service-operations",
+      "name": "modus-service-operations",
+      "path": "src/assets/cases/modus-service-operations.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 98852,
+      "sha256": "d9379d4ca77982e96d086d8bec7f86c6ec08515490e52bf7223aa4c5d943c3ce"
+    },
+    {
+      "slug": "commerce-operations",
+      "name": "modus-commerce-operations",
+      "path": "src/assets/cases/modus-commerce-operations.webp",
+      "width": 1320,
+      "height": 880,
+      "bytes": 107830,
+      "sha256": "011074a2353ee2a4bf6cc16bf7a8d9a89033cbb4fb5c7096b5b2a55519777109"
+    }
+  ]
+}

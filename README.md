@@ -26,7 +26,8 @@ npm run preview -- --host 127.0.0.1 --port 4323
 | `src/pages/` | 首页、关于易方与团队、能力、合作方式、场景列表及预生成详情 |
 | `src/components/` | 导航、页尾、图片、架构、流程、场景卡片和渐进交互 |
 | `src/styles/theme.css` | 蓝白设计系统、响应布局、状态与减少动态效果 |
-| `src/assets/modus-2026/` | 公司与场景内页配图，含存档的旧版首屏素材 |
+| `src/assets/cases/`、`docs/case-illustrations.json` | 场景目录、十张主题插图与交付链路光带 |
+| `src/assets/modus-2026/` | 旧版摄影风格素材存档 |
 | `src/assets/home/`、`docs/home-illustrations.json` | 首页六张无损插图和资源信息 |
 | `src/scripts/`、`public/motion/` | 首屏粒子场与同源静态首帧 |
 | `docs/generated-assets.json` | 图片来源、提示词、实际尺寸、字节数、哈希和 alt |

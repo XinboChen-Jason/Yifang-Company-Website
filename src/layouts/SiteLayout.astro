@@ -8,6 +8,7 @@ interface Props {title?:string;description?:string;}
 const {title=site.title,description=site.description}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 const isHome = Astro.url.pathname === base;
-const isInner = ['capabilities/','approach/','about/'].includes(Astro.url.pathname.slice(base.length));
+const route = Astro.url.pathname.slice(base.length);
+const isInner = ['capabilities/','approach/','about/'].includes(route) || route.startsWith('cases/');
 ---
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="description" content={description} /><meta name="theme-color" content={isHome ? "#04070e" : "#FFFFFF"} /><title>{title}</title><link rel="icon" type="image/svg+xml" href={`${base}brand/mark-small.svg`} /><link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" /></head><body class:list={{"home-page":isHome}}><a class="skip-link" href="#main">跳至主要内容</a><SiteHeader /><main class:list={{"inner-page":isInner}} id="main" tabindex="-1"><slot /></main><SiteFooter /><SiteBehavior /></body></html>

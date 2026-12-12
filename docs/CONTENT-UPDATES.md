@@ -6,7 +6,8 @@
 
 - `src/data/content.ts`：公司介绍、六项能力、五层架构、交付步骤、合作模式、团队和交付纪律。
 - `src/data/scenarios.ts`：十个场景的标题、行业、典型痛点、四步交付链路、交付物、验收指标和判断边界。`page` 为内部维护用的 PDF 来源页码。
-- 场景照片由 `src/data/media.ts` 映射。`docs/generated-assets.json` 记录实际尺寸、哈希、来源和提示词。
+- 场景目录和十个详情页共用 `src/components/CaseArt.astro`。目录封面使用 `collection`，各场景按 `slug` 关联 `src/assets/cases/` 中的插图。替换时同步核对替代文本及 `docs/case-illustrations.json`。构建时会生成适配首图、目录和相邻场景入口的多种尺寸。
+- 检查 `cases/#catalog` 的分类筛选、返回与刷新。详情页两个首屏链接分别指向 `#workflow` 与 `#deliverables`。交付物和验收指标按相同下标展示，更改其中一组时一起核对另一组。流程光带在手机上纵向展示，四个节点与原有步骤一一对应。
 - 业务能力、合作方式与关于易方共用 `src/components/InnerHero.astro`。白底插图与深色点阵存放在 `src/assets/inner/`，替换时更新 `docs/inner-illustrations.json`。更换首图后应检查光线轨迹是否仍与插图吻合。
 - 首页文字在 `src/data/content.ts` 的 `site.hero` 和 `src/pages/index.astro`。六张插画按原稿像素提取为无损 WebP，保留投影与留白。更新时同步修改 `docs/home-illustrations.json`，检查构建产物与插画的 SHA-256 一致。五层名称来自结构化数据。更换层板插图时，在 `HomeStack.astro` 的 `plateCenters` 中按 L5 至 L1 填写各层引线在原图中的纵坐标。
 - 首页动效和手机布局见 [首页设计说明](home/DESIGN.md)。修改粒子算法后运行 `node docs/render-field.mjs`，从同一渲染器更新两张 WebP 首帧。需要 Node 24 和本地 Chrome，可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定浏览器路径。常规构建直接使用已提交的首帧。

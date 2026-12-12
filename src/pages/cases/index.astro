@@ -1,10 +1,49 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import ScenarioCards from '../../components/ScenarioCards.astro';
-import {categories} from '../../data/scenarios';
+import Arrow from '../../components/Arrow.astro';
+import CaseArt from '../../components/CaseArt.astro';
+import CaseMotion from '../../components/CaseMotion.astro';
+import {categories,scenarios} from '../../data/scenarios';
+import '../../styles/cases.css';
+
+const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 ---
 <SiteLayout title="场景案例 — 易方 MODUS" description="十个高频场景，一套交付方法。了解工业知识、排产、园区、企业经营、服务与运营场景的痛点、交付链路和验收口径。">
-  <section id="cases" class="case-library wrap" aria-labelledby="library-title"><div class="page-heading"><h1 id="library-title">十个高频场景，<br />一套交付方法。</h1><p>从典型痛点出发，<br />明确交付链路、人工复核与验收口径。</p></div><p class="library-note">场景案例：典型痛点、交付链路与验收口径</p>
-    <div class="case-filters" data-case-filters role="group" aria-label="筛选案例场景" hidden>{categories.map((category,i)=><button type="button" data-filter={category} aria-pressed={i===0?'true':'false'}>{category}{i===0&&<span>10</span>}</button>)}</div><p class="result-count" data-result-count aria-live="polite">10 个场景</p><ScenarioCards filterable />
+  <section class="case-pages case-library" id="cases" aria-labelledby="library-title">
+    <div class="case-cover catalog-cover wrap">
+      <div>
+        <h1 id="library-title">十个高频场景，<br />一套交付方法。</h1>
+        <p class="cover-summary">从典型痛点出发，<br />明确交付链路、人工复核与验收口径。</p>
+        <a class="case-jump" href="#catalog"><span><Arrow /></span>查看全部场景</a>
+      </div>
+      <div class="cover-art"><CaseArt slug="collection" variant="cover" /></div>
+    </div>
+    <section class="catalog wrap" id="catalog" aria-label="场景案例：典型痛点、交付链路与验收口径">
+      <div class="catalog-toolbar">
+        <div class="case-filters" data-case-filters role="group" aria-label="筛选案例场景" hidden>
+          {categories.map((category,i)=>(
+            <button type="button" data-filter={category} aria-controls="catalog-items" aria-pressed={i===0?'true':'false'}>{category}</button>
+          ))}
+        </div>
+        <p class="result-count" data-result-count aria-live="polite">{scenarios.length} 个场景</p>
+      </div>
+      <div class="catalog-items" id="catalog-items">
+        {scenarios.map(item=>(
+          <article class="scenario-card" data-category={item.category}>
+            <a class="scenario-card-link" href={`${base}cases/${item.slug}/`} aria-labelledby={`title-${item.number} action-${item.number}`}>
+              <div class="catalog-art"><CaseArt slug={item.slug} variant="gallery" /></div>
+              <div class="catalog-title">
+                <h2 id={`title-${item.number}`}>{item.title}</h2>
+                <span class="folio" aria-hidden="true">{item.number}</span>
+              </div>
+              <p class="catalog-meta">{item.category}<span lang="en">{item.english}</span></p>
+              <p class="catalog-summary">{item.summary}</p>
+              <span class="inline-link" id={`action-${item.number}`}>查看场景 <Arrow /></span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
   </section>
+  <CaseMotion />
 </SiteLayout>

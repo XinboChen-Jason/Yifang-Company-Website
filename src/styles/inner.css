@@ -16,26 +16,6 @@
 }
 .inner-page ::selection { background: #c6dcff; color: var(--ink) }
 .inner-page .inline-link { color: var(--accent) }
-/* Keep the return control off the text, including narrow tablet margins. */
-.inner-page ~ .back-top { right: clamp(10px, calc(50vw - 706px), 24px); width: 44px; height: 44px }
-@media (min-width: 900px) and (max-width: 1200px) {
-  .inner-page ~ .back-top { right: 5px; width: 38px; height: 38px }
-}
-@media (max-width: 899px) {
-  .inner-page ~ .back-top {
-    top: 16px;
-    bottom: auto;
-    right: 88px;
-    z-index: 41;
-    box-shadow: none;
-  }
-}
-@media (max-width: 767px) {
-  .inner-page ~ .back-top { right: 80px }
-}
-@media (max-width: 359px) {
-  .inner-page ~ .back-top { right: 76px }
-}
 .intro-stage {
   display: grid;
   grid-template-columns: 48% 52%;

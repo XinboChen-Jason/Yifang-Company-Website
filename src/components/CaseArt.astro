@@ -1,0 +1,54 @@
+---
+import { getImage } from 'astro:assets';
+import type { Scenario } from '../data/scenarios';
+import collection from '../assets/cases/modus-collection.webp';
+import industrialKnowledge from '../assets/cases/modus-industrial-knowledge.webp';
+import productionPlanning from '../assets/cases/modus-production-planning.webp';
+import smartCampus from '../assets/cases/modus-smart-campus.webp';
+import enterpriseBrain from '../assets/cases/modus-enterprise-brain.webp';
+import businessInsight from '../assets/cases/modus-business-insight.webp';
+import fieldService from '../assets/cases/modus-field-service.webp';
+import supplyChain from '../assets/cases/modus-supply-chain.webp';
+import contentOperations from '../assets/cases/modus-content-operations.webp';
+import serviceOperations from '../assets/cases/modus-service-operations.webp';
+import commerceOperations from '../assets/cases/modus-commerce-operations.webp';
+
+const art = {
+  'collection': { image: collection, alt: '透明玻璃书页向两侧展开，钴蓝色书页上有一线光点' },
+  'industrial-knowledge': { image: industrialKnowledge, alt: '蓝色轴心的透明齿轮立在工程图纸上' },
+  'production-planning': { image: productionPlanning, alt: '排产滑轨上的蓝色工序块错落排列，由虚线串联' },
+  'smart-campus': { image: smartCampus, alt: '三栋玻璃建筑与庭院由一条蓝色光线连接' },
+  'enterprise-brain': { image: enterpriseBrain, alt: '四层玻璃界面向中间的球形知识网络汇聚' },
+  'business-insight': { image: businessInsight, alt: '放大镜透过一排玻璃柱观察经营数据' },
+  'field-service': { image: fieldService, alt: '拆解排列的轴承、钢珠与检修扳手' },
+  'supply-chain': { image: supplyChain, alt: '货车透明车厢内整齐码放着蓝色与透明货箱' },
+  'content-operations': { image: contentOperations, alt: '透明胶片卷成弧形，蓝色画幅中嵌着一座玻璃山' },
+  'service-operations': { image: serviceOperations, alt: '带麦克风的蓝色耳机环绕一组声音波形' },
+  'commerce-operations': { image: commerceOperations, alt: '玻璃购物袋、产品和三张悬浮的商品图卡' },
+};
+
+interface Props {
+  slug: Scenario['slug'] | 'collection';
+  variant: 'cover' | 'gallery' | 'next';
+}
+const {slug, variant}=Astro.props;
+const {image,alt}=art[slug];
+const sizes = {
+  cover: '(max-width: 767px) calc(100vw - 40px), (max-width: 1440px) 50vw, 680px',
+  gallery: '(max-width: 767px) calc(100vw - 56px), (max-width: 1440px) 37vw, 490px',
+  next: '(max-width: 767px) 112px, 200px'
+};
+const widths = variant==='next' ? [240,450] : [510,780,1020];
+const versions=await Promise.all(widths.map(async width=>{
+  const result=await getImage({src:image,width,format:'webp',quality:86});
+  return {width,src:result.src};
+}));
+if(variant==='cover')versions.push({width:image.width,src:image.src});
+---
+<img
+  class="case-image" src={variant==='cover'?image.src:versions[1].src}
+  srcset={versions.map(v=>`${v.src} ${v.width}w`).join(', ')}
+  sizes={sizes[variant]} width={image.width} height={image.height}
+  alt={variant==='cover'?alt:''} decoding="async"
+  loading={variant==='cover'?'eager':'lazy'} fetchpriority={variant==='cover'?'high':undefined}
+/>
