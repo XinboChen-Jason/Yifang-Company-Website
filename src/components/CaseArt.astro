@@ -1,7 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
 import type { Scenario } from '../data/scenarios';
-import collection from '../assets/cases/modus-collection.webp';
 import industrialKnowledge from '../assets/cases/modus-industrial-knowledge.webp';
 import productionPlanning from '../assets/cases/modus-production-planning.webp';
 import smartCampus from '../assets/cases/modus-smart-campus.webp';
@@ -13,8 +12,18 @@ import contentOperations from '../assets/cases/modus-content-operations.webp';
 import serviceOperations from '../assets/cases/modus-service-operations.webp';
 import commerceOperations from '../assets/cases/modus-commerce-operations.webp';
 
+import image11 from '../assets/cases/modus-inquiry-routing.webp';
+import image12 from '../assets/cases/modus-custom-pricing.webp';
+import image13 from '../assets/cases/modus-product-validation.webp';
+import image14 from '../assets/cases/modus-creator-partnerships.webp';
+import image15 from '../assets/cases/modus-creative-library.webp';
+
 const art = {
-  'collection': { image: collection, alt: '透明玻璃书页向两侧展开，钴蓝色书页上有一线光点' },
+  'inquiry-routing': { image: image11, alt: '信封和纸飞机' },
+  'custom-pricing': { image: image12, alt: '展开的包装刀版与量具' },
+  'product-validation': { image: image13, alt: '放大镜下的拉链与收纳袋' },
+  'creator-partnerships': { image: image14, alt: '话筒、手机与样品盒' },
+  'creative-library': { image: image15, alt: '带权限锁的创意素材档案' },
   'industrial-knowledge': { image: industrialKnowledge, alt: '蓝色轴心的透明齿轮立在工程图纸上' },
   'production-planning': { image: productionPlanning, alt: '排产滑轨上的蓝色工序块错落排列，由虚线串联' },
   'smart-campus': { image: smartCampus, alt: '三栋玻璃建筑与庭院由一条蓝色光线连接' },
@@ -28,25 +37,25 @@ const art = {
 };
 
 interface Props {
-  slug: Scenario['slug'] | 'collection';
+  slug: Scenario['slug'];
   variant: 'cover' | 'gallery' | 'next';
 }
 const {slug, variant}=Astro.props;
 const {image,alt}=art[slug];
 const sizes = {
   cover: '(max-width: 767px) calc(100vw - 40px), (max-width: 1440px) 50vw, 680px',
-  gallery: '(max-width: 767px) calc(100vw - 56px), (max-width: 1440px) 37vw, 490px',
+  gallery: '(max-width: 767px) 27vw, (max-width: 1023px) 42vw, 380px',
   next: '(max-width: 767px) 112px, 200px'
 };
 const widths = variant==='next' ? [240,450] : [510,780,1020];
-const versions=await Promise.all(widths.map(async width=>{
+const versions=await Promise.all(widths.filter(w=>w<image.width).map(async width=>{
   const result=await getImage({src:image,width,format:'webp',quality:86});
   return {width,src:result.src};
 }));
-if(variant==='cover')versions.push({width:image.width,src:image.src});
+versions.push({width:image.width,src:image.src});
 ---
 <img
-  class="case-image" src={variant==='cover'?image.src:versions[1].src}
+  class="case-image" src={variant==='cover'?image.src:versions[0].src}
   srcset={versions.map(v=>`${v.src} ${v.width}w`).join(', ')}
   sizes={sizes[variant]} width={image.width} height={image.height}
   alt={variant==='cover'?alt:''} decoding="async"

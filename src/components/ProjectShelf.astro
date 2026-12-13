@@ -1,67 +1,67 @@
 ---
-import { projects, projectUrl } from '../data/projects';
+import { projects, projectLabel, projectUrl } from '../data/projects';
 import ProjectArt from './ProjectArt.astro';
 import Arrow from './Arrow.astro';
+interface Props { home?:boolean }
+const { home=false } = Astro.props;
+const base=import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
-<section id="projects" class="project-shelf wrap" aria-labelledby="projects-title">
-  <div class="shelf-heading">
-    <h1 id="projects-title">项目案例</h1>
-    <a class="inline-link" href="#catalog">浏览十个场景<span><Arrow /></span></a>
-  </div>
-  <div class="project-books">
-    {projects.map(project => (
-      <a href={projectUrl(project)} class="project-book" aria-labelledby={`${project.slug} read-${project.slug}`}>
-        <div class="project-plate"><ProjectArt project={project} /></div>
-        <div class="book-copy">
-          <h2 id={project.slug}>{project.title.split(/(?=与智能决策中枢)/).map(line => <span>{line}</span>)}</h2>
+<div class="project-shelf">
+  <div class="project-grid">
+    {projects.filter(p=>!home || p.kind==='record').map(project =>
+      <a class="project-tile" id={'item-'+project.id} href={projectUrl(project)}>
+        <div class="tile-art"><ProjectArt project={project} /></div>
+        <div class="tile-body">
+          <span class="tile-line">{projectLabel(project)}<i></i>{project.industry}</span>
+          <h3>{project.headline.map(line=><span>{line}</span>)}</h3>
           <p>{project.teaser}</p>
-          <span class="inline-link" id={`read-${project.slug}`}>阅读案例 <Arrow /></span>
         </div>
       </a>
-    ))}
+    )}
   </div>
-</section>
+  {home && <>
+    <div class="more-projects">
+      <span>项目方案示例</span>
+      {projects.filter(p=>p.kind==='solution').map(p=><a href={projectUrl(p)}>{p.industry}<Arrow /></a>)}
+    </div>
+    <div class="shelf-links">
+      <a class="inline-link" href={base+'cases/#projects'}>看全部 6 个项目 <Arrow /></a>
+      <a class="inline-link" href={base+'cases/#catalog'}>按问题找 15 个场景 <Arrow /></a>
+    </div>
+  </>}
+</div>
 <style>
-  .project-shelf {
-    padding-block: clamp(42px, 5vw, 78px) clamp(52px, 6.2vw, 94px);
-    border-bottom: 1px solid var(--line);
+  .project-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(38px,5vw,76px) clamp(24px,3.4vw,54px);margin-top:26px}
+  .project-tile {display:flex;flex-direction:column;position:relative;scroll-margin-top:calc(var(--header) + 32px)}
+  .tile-art {aspect-ratio:1.76;display:grid;place-items:center}
+  .tile-art :global(img) {width:100%;height:100%;object-fit:contain;min-height:0;transition:transform .31s ease-out}
+  .tile-body {margin-top:23px}
+  .tile-line {display:flex;align-items:center;gap:12px;color:#194bd2;font-size:14px;font-weight:600}
+  i {width:20px;height:1px;background:#82a3f0}
+  h3 {font-size:clamp(21px,1.85vw,28px);line-height:1.5;margin:12px 0;letter-spacing:-.025em;text-wrap:balance;transition:color .2s}
+  h3 span {display:block}
+  .tile-body p {color:#516177;font-size:16px;line-height:1.8}
+  .project-tile:is(:hover,:focus-visible) h3,.more-projects a:hover {color:#194bd2}
+  .more-projects,.shelf-links {display:flex;flex-wrap:wrap;align-items:center;gap:6px clamp(32px,5vw,96px)}
+  .more-projects {border-block:1px solid var(--line);padding-block:22px;margin:44px 0 26px}
+  .more-projects span {color:var(--muted);font-size:15px}
+  .more-projects a {display:flex;align-items:center;gap:12px;font-weight:600;min-height:44px;font-size:16px}
+  .more-projects :global(svg) {width:18px;color:var(--blue)}
+  @media(prefers-reduced-motion:no-preference) and (hover:hover){
+    .project-tile:hover :global(img) {transform:translateY(-6px)}
   }
-  .shelf-heading {display:flex; align-items:center; justify-content:space-between; gap:8px}
-  .shelf-heading h1 {font-size:clamp(37px,4.2vw,62px); line-height:1.2}
-  .shelf-heading .inline-link {gap:9px}
-  .shelf-heading .inline-link span {transform:rotate(90deg)}
-  .project-books {
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:clamp(28px,4vw,62px);
-    margin-top:clamp(38px,4vw,64px);
-  }
-  .project-book {display:flex; flex-direction:column}
-  .project-plate {
-    margin:0 auto clamp(24px,2.5vw,40px);
-    width:96%;
-    aspect-ratio:3/2;
-    transition:transform .55s cubic-bezier(.19,1,.22,1);
-  }
-  .book-copy {flex:1; display:flex; flex-direction:column; align-items:flex-start}
-  .book-copy h2 {font-size:clamp(21px,1.95vw,29px); line-height:1.45; transition:color .2s}
-  .book-copy h2 span {display:block}
-  @media (min-width:768px) { .book-copy h2 {min-height:2.9em} }
-  .book-copy p {color:var(--muted); font-size:clamp(15px,1.15vw,17px); margin-block:13px 18px; text-wrap:pretty}
-  .book-copy .inline-link {margin-top:auto}
-  @media (hover:hover) {
-    .project-book:hover .project-plate {transform:translateY(-5px) scale(1.035)}
-    .project-book:hover h2 {color:var(--sapphire)}
-    .project-book:hover :global(.arrow-icon) {translate:5px 0}
-  }
-  @media (max-width:767px) {
-    .shelf-heading h1 {font-size:clamp(30px,8.4vw,40px)}
-    .shelf-heading .inline-link {font-size:14px; gap:4px}
-    .project-books {grid-template-columns:1fr; gap:0; margin-top:30px}
-    .project-book+.project-book {border-top:1px solid var(--line); padding-top:32px; margin-top:26px}
-    .project-plate {width:min(82%,365px); margin-bottom:19px}
-    .book-copy h2 {font-size:clamp(23px,6vw,29px)}
-    .book-copy p {margin-block:10px}
-    .project-shelf {padding-block:32px}
+  @media(max-width:1023px){.project-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:767px){
+    .project-grid {grid-template-columns:1fr;gap:0;margin-top:12px}
+    .project-tile {display:grid;grid-template-columns:29% 1fr;column-gap:16px;align-items:center;border-top:1px solid var(--line);padding-block:25px}
+    .tile-body {margin:0}
+    .tile-body p {display:none}
+    .tile-line {font-size:13px;gap:7px}
+    .tile-line i {width:10px}
+    h3 {font-size:clamp(17px,4.6vw,22px);margin:7px 0 0}
+    .more-projects {display:grid;grid-template-columns:1fr;gap:0;margin:4px 0 18px;padding:20px 0 14px}
+    .more-projects a {justify-content:space-between}
+    .more-projects span {margin-bottom:8px}
+    .shelf-links {gap:0 20px}
   }
 </style>

@@ -1,0 +1,61 @@
+{
+  "source": "OpenAI Image Generator, original MODUS optical glass artwork. Homepage and case archive.",
+  "assets": [
+    {
+      "path": "src/assets/projects/modus-export-quotation.webp",
+      "bytes": 74492,
+      "sha256": "cfb52f8f88aa8b302d5db61bcb35812e8f81e254e272a6dcb4a56cba36f98aa7",
+      "width": 768,
+      "height": 512
+    },
+    {
+      "path": "src/assets/projects/modus-cross-border-commerce.webp",
+      "bytes": 83532,
+      "sha256": "b5822d4c0e5f4d4b902b26645de70cb2136b8dd84cfa67653f9701ede8485081",
+      "width": 768,
+      "height": 512
+    },
+    {
+      "path": "src/assets/projects/modus-brand-creative.webp",
+      "bytes": 51594,
+      "sha256": "b0ee45cd8232546b5f12598b021eedd8734e14f2fa24bd09538430e49547acc7",
+      "width": 768,
+      "height": 512
+    },
+    {
+      "path": "src/assets/cases/modus-inquiry-routing.webp",
+      "bytes": 46852,
+      "sha256": "20bf3ea60b164e3385200f843def69caded590eab1be3bed65336f28737ab36a",
+      "width": 768,
+      "height": 512
+    },
+    {
+      "path": "src/assets/cases/modus-custom-pricing.webp",
+      "bytes": 62390,
+      "sha256": "bdae8599b85d24472d090bdebfbc3e3ee85ce219da6d7a7643dbaa1e46542798",
+      "width": 768,
+      "height": 512
+    },
+    {
+      "path": "src/assets/cases/modus-product-validation.webp",
+      "bytes": 69954,
+      "sha256": "ddf3b50e3bf57a9fa899ce7a786d2352eb31c87b5aa1161da549210831118c4a",
+      "width": 768,
+      "height": 512
+    },
+    {
+      "path": "src/assets/cases/modus-creator-partnerships.webp",
+      "bytes": 52996,
+      "sha256": "a7946595c83b2e02714983d00726f5170fea21e026b36f26763da92751b2e0b4",
+      "width": 768,
+      "height": 512
+    },
+    {
+      "path": "src/assets/cases/modus-creative-library.webp",
+      "bytes": 63418,
+      "sha256": "2384ba655ee3b33e897ad1a30ca484d58844838d66d582e5839239c935595409",
+      "width": 768,
+      "height": 512
+    }
+  ]
+}

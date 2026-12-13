@@ -1,30 +1,35 @@
 ---
-import type { Project } from '../data/projects';
+import type { RecordProject } from '../data/projects';
 import { studies } from '../data/studies';
 
-interface Props { project: Project }
+interface Props { project: RecordProject }
 const { project } = Astro.props;
 const kind = project.slug;
-const times = studies['custom-packaging'].measures.slice(1, 5);
+const times = studies['custom-packaging'].measures;
 ---
 <section class="work-record" id="record" aria-labelledby="record-title">
   <div class="wrap record-spread">
     {kind === 'order-scheduling' && (
       <>
         <div class="record-copy">
-          <h2 id="record-title">还差四项物料，<br />这张单能排吗？</h2>
-          <p>订单 SO-2609-0137 要生产 1,200 套 A-120。48 项物料中，仓库能直接满足 44 项。采购台账显示，两项在途物料将在 6 月 15 日到货。剩下两项，系统找到了替代关系 R-07 和 R-12。</p>
-          <p>智能体从技术文档中找出性能差异，附上物料编码和原文依据。采购确认替代方案后，订单从「可替代」转为「齐套」。核对用时 5 分钟。</p>
+          <h2 id="record-title">急单会挤到谁？<br />先把 6 张工单摊开。</h2>
+          <p>一张 P1 急单插进排程，6 张工单要动，最迟的一张会顺延 1.5 天。计划员对照调整前后的产线和班次，遇到交期冲突，由主管定优先级。</p>
+          <div class="impact">
+            <span>插单前<br /><b>原定班次</b></span><span aria-hidden="true">→</span>
+            <span>试排后<br /><b>6 张工单调整</b></span><span>最大偏移<br /><b>+1.5 天</b></span>
+          </div>
+          <p>能挪出时间，还得有料开工。另看订单 SO-2609-0137，要生产 1,200 套 A-120。48 项物料中，仓库能直接满足 44 项。采购台账显示，两项在途物料将在 6 月 15 日到货。剩下两项，系统找到了替代关系 R-07 和 R-12。</p>
+          <p>智能体从技术文档中找出性能差异，附上物料编码和原文依据。5 分钟能列出核对结果。替代料仍需确认适用性，采购核实供货，仓库确认可领，计划岗才能放行。</p>
         </div>
         <figure class="record-figure">
-          <figcaption>物料清单核对 <span>48 项</span></figcaption>
+          <figcaption>发料前核对 <span>48 项</span></figcaption>
           <div class="bom-grid" aria-hidden="true">
             {Array.from({length:48}, (_, i) => <i class={i < 44 ? 'stock' : i < 46 ? 'transit' : 'replace'} style={`--sequence:${i}`} />)}
           </div>
           <ul class="stock-key">
             <li><i class="stock"></i>库存满足 44</li>
             <li><i class="transit"></i>在途 2</li>
-            <li><i class="replace"></i>替代 2</li>
+            <li><i class="replace"></i>待核替代 2</li>
           </ul>
           <p class="record-end">排产单 PP-2609-0081 经计划主管确认。6 月 16 日，L3 线白班完成这批订单。</p>
         </figure>
@@ -34,11 +39,12 @@ const times = studies['custom-packaging'].measures.slice(1, 5);
       <>
         <div class="record-copy">
           <h2 id="record-title">节庆礼盒出图与转稿，<br />从 95 分钟到 20 分钟。</h2>
-          <p>设计单 DS-2606-0074 要做 600 个礼盒。业务员上传参考图，写明尺寸、盒型与烫金要求。AI 生成三版方案，设计师选定一版，逐项核对工艺图层。</p>
-          <p>系统直接从定稿生成刀版与工程文件，工厂技术人员确认设备参数后进入打样。出图沟通和转稿两项加起来，从 95 分钟缩短到 20 分钟。</p>
+          <p>100 个起订的礼盒也得核工艺。把设计和工厂重复画的部分接起来，省下的时间最直观。</p>
+          <p>以 600 个礼盒的设计单 DS-2606-0074 为例，业务员上传参考图，写明尺寸、盒型与烫金要求。AI 生成三版方案，设计师选定一版，逐项核对工艺图层。</p>
+          <p>系统直接从定稿生成刀版与工程文件，工厂技术人员确认设备参数后进入打样。设计师和工厂沿用同一套图层，两次核对都能追到客户签署的版本。</p>
         </div>
         <figure class="record-figure">
-          <figcaption>每单人工耗时 <span>单位为分钟</span></figcaption>
+          <figcaption>四项人工投入 <span>单位为分钟</span></figcaption>
           <div class="time-key"><span>上线前</span><span>上线后</span></div>
           <ul class="time-bars">
             {times.map(([name, before, after]) => (
@@ -63,17 +69,17 @@ const times = studies['custom-packaging'].measures.slice(1, 5);
       <>
         <div class="record-copy">
           <h2 id="record-title">西城店的营业额，<br />为什么降了 18%？</h2>
-          <p>6 月 15 日，西城店营业额的七日均值环比下降 18%，超过 15% 的告警阈值。系统生成告警 AL-2606-073，区域督导当天收到任务。</p>
+          <p>6 月 15 日，西城店营业额的最近七日均值比此前七日下降 18%，超过 15% 的告警阈值。系统生成告警 AL-2606-073，区域督导当天收到任务。</p>
           <p>智能体把天气、周边施工公告、缺货和班次记录放在一起比对。最值得现场核实的两条线索是，招牌餐品连续两天缺货，午市排班少了一人。</p>
         </div>
         <figure class="record-figure">
           <figcaption>西城店处置记录 <span>6 月 15 日至 19 日</span></figcaption>
           <ol class="alert-log">
             <li><strong>触发告警</strong><span>七日均值跌幅超过阈值 3 个百分点。</span></li>
-            <li><strong>当日到店</strong><span>督导核实缺货和排班记录，恢复备货，调整午市人手。</span></li>
+            <li><strong>当日到店</strong><span>督导核实缺货和排班记录，恢复备货，午市增派一人。</span></li>
             <li><strong>跟踪复核</strong><span>6 月 19 日营业额回到门店均值水平。处置结果与归因依据一并归档。</span></li>
           </ol>
-          <p class="record-end">干预用时计算到处置完成。营业额何时恢复，另看后续经营数据。</p>
+          <p class="record-end">6 月 15 日看当天做了什么，19 日再看经营变化。两笔记录分别保存，方便下次复查。</p>
         </figure>
       </>
     )}
@@ -88,6 +94,9 @@ const times = studies['custom-packaging'].measures.slice(1, 5);
     align-items:center;
     padding-block:var(--chapter-space);
   }
+  .impact {display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:14px;margin-block:26px;padding-block:16px;border-block:1px solid #395170;color:#bdd6ff}
+  .impact b {font-weight:600;color:#fff;font-size:clamp(15px,1.22vw,18px)}
+  .impact span:last-child b {color:#92e3ff}
   .record-copy h2 {margin-bottom:30px}
   .record-copy p {color:#d8e5f9; max-width:34em}
   .record-copy p+p {margin-top:18px}

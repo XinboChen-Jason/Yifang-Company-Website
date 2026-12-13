@@ -2,18 +2,14 @@
 import HomeIllustration from '../components/HomeIllustration.astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Arrow from '../components/Arrow.astro';
-import ScenarioCards from '../components/ScenarioCards.astro';
+import ProjectShelf from '../components/ProjectShelf.astro';
 import DeliverySteps from '../components/DeliverySteps.astro';
 import HomeStack from '../components/HomeStack.astro';
 import ParticleField from '../components/ParticleField.astro';
 import HomeBehavior from '../components/HomeBehavior.astro';
 import {site} from '../data/content';
-import {scenarios} from '../data/scenarios';
 import orbits from '../assets/home/agent-orbits.webp';
 import bridge from '../assets/home/system-bridge.webp';
-import engineering from '../assets/home/engineering.webp';
-import campus from '../assets/home/campus.webp';
-import insights from '../assets/home/insights.webp';
 import '../styles/home.css';
 
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
@@ -71,21 +67,8 @@ const services = [
     ))}
   </section>
   <section id="cases" class="featured-section wrap" aria-labelledby="cases-title">
-    <div class="section-topline">
-      <div>
-        <h2 id="cases-title">十个高频场景，<br class="mobile-only" />一套交付方法。</h2>
-        <p class="section-intro">从工业知识到企业经营，以可核对的指标与复核节点收口。</p>
-      </div>
-      <div class="case-nav">
-        <a class="inline-link" href={`${base}cases/`}>查看全部场景 <Arrow /></a>
-        <div class="case-scroll">
-          <button type="button" aria-label="上一个场景"><Arrow direction="left" /></button>
-          <button type="button" aria-label="下一个场景"><Arrow /></button>
-        </div>
-      </div>
-    </div>
-    <ScenarioCards items={[scenarios[0],scenarios[2],scenarios[3]]} illustrations={[engineering,campus,insights]} />
-    <p class="section-footnote">场景案例聚焦典型痛点、交付链路与验收口径。</p>
+    <h2 id="cases-title">业务卡在哪一步，<br class="mobile-only" />系统就从哪一步做起。</h2>
+    <ProjectShelf home />
   </section>
   <HomeStack />
   <section id="approach" class="delivery-section wrap" data-depth="progress" aria-labelledby="delivery-title">

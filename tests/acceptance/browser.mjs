@@ -21,10 +21,10 @@ const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROM
 try{
  const variants=fallback?[{name:'no-js',width:390,height:844,javaScriptEnabled:false},{name:'reduced-motion',width:390,height:844,reducedMotion:'reduce'},{name:'font-fallback',width:390,height:844,blockFonts:true}]:[320,360,375,390,430,768,1366,1440].map(width=>({name:String(width),width,height:width<768?844:1000}));
  for(const variant of variants){
-  const context=await browser.newContext({viewport:{width:variant.width,height:variant.height},javaScriptEnabled:variant.javaScriptEnabled!==false,reducedMotion:variant.reducedMotion||'no-preference'});const page=await context.newPage();const errors=[],missing=[],external=[];
+  const context=await browser.newContext({viewport:{width:variant.width,height:variant.height},javaScriptEnabled:variant.javaScriptEnabled!==false,reducedMotion:variant.reducedMotion||'no-preference'});const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[],missing=[],external=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!variant.blockFonts)errors.push(m.text());});page.on('response',r=>{if(r.status()>=400)missing.push(r.url());});
   await page.route('**/*',route=>{const request=route.request(),url=request.url();if(variant.blockFonts&&request.resourceType()==='font')return route.abort();if(!url.startsWith(origin+'/')&&!url.startsWith('data:')&&!url.startsWith('blob:')){external.push(url);return route.abort();}return route.continue();});
-  const load=async route=>{const response=await page.goto(origin+contract.basePath+route,{waitUntil:'networkidle'});assert.equal(response.status(),200);assert.equal(await page.locator('h1').count(),1);assert.ok((await page.locator('main').innerText()).length>200);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+variant.name+' '+route);};
+  const load=async route=>{const response=await page.goto(origin+contract.basePath+route,{waitUntil:route?'load':'networkidle'});await page.evaluate(()=>document.fonts.ready);assert.equal(response.status(),200);assert.equal(await page.locator('h1').count(),1);assert.ok((await page.locator('main').innerText()).length>200);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+variant.name+' '+route);};
   await load('');await page.evaluate(()=>document.fonts.ready);
   const hero=await page.locator('#home').boundingBox(), heading=await page.locator('h1').boundingBox(), label=await page.locator('.mast-label').boundingBox();
   assert.ok(hero.height>=variant.height-1 && heading.y>=hero.y && label.y+label.height<=hero.y+hero.height,'Full-screen hero with unclipped copy');
@@ -49,43 +49,79 @@ try{
    const bar=await page.locator('.site-header-shell').boundingBox();
    const firstTitle=await page.locator('#commitments h2').first().boundingBox();
    assert.ok(firstTitle.y>=bar.y+bar.height+16 && firstTitle.y<bar.height+110,'First heading below the fixed navigation');
-   if(variant.width<768){
-    const next=page.getByRole('button',{name:'下一个场景'}),previous=page.getByRole('button',{name:'上一个场景'});
-    assert.ok(await previous.isDisabled());
-    for(const [button,index] of [[next,1],[next,2],[previous,1],[previous,0]]){
-     await button.click();
-     await page.waitForFunction(i=>Math.abs(document.querySelectorAll('#cases article')[i].getBoundingClientRect().left-document.querySelector('#cases').getBoundingClientRect().left)<2,index);
-     if(index===2)await page.waitForFunction(()=>document.querySelector('.case-scroll button:last-child').disabled);
-     if(index===0)await page.waitForFunction(()=>document.querySelector('.case-scroll button:first-child').disabled);
-    }
-    assert.ok(await previous.isDisabled());
-   }
+   assert.equal(await page.locator('#cases .project-tile').count(),3);
+   assert.equal(await page.locator('#cases .more-projects a').count(),3);
+   if (variant.width<768) assert.ok(await page.locator('.project-grid').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   }
   if(variant.javaScriptEnabled!==false&&variant.width<900){const menu=page.locator('.menu-toggle');await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'true');await page.locator('header nav').getByRole('link',{name:'场景案例',exact:true}).click();assert.equal(await menu.getAttribute('aria-expanded'),'false');assert.ok(page.url().endsWith('/cases/'));await menu.click();await page.keyboard.press('Escape');assert.equal(await menu.getAttribute('aria-expanded'),'false');}
-  await load('cases/');assert.equal(await page.locator('.scenario-card').count(),10);
-  if(variant.javaScriptEnabled!==false){
-   for(const [category,count]of [['制造与工业',4],['园区与经营',3],['运营与服务',3]]){await page.getByRole('button',{name:category,exact:true}).click();assert.equal(await page.locator('.scenario-card:not([hidden])').count(),count);assert.equal(new URL(page.url()).searchParams.get('category'),category);}
-   await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('.scenario-card:not([hidden])').count(),3);
-   await page.getByRole('button',{name:/全部场景/}).click();assert.equal(await page.locator('.scenario-card:not([hidden])').count(),10);assert.equal(new URL(page.url()).searchParams.has('category'),false);
-  }else assert.equal(await page.locator('.case-filters').isVisible(),false);
-  await page.locator('.scenario-card-link').first().click();assert.ok(page.url().endsWith('/cases/industrial-knowledge/'));await page.locator('.next-story').click();assert.ok(page.url().endsWith('/cases/production-planning/'));await page.locator('.story-navigation .back-link').click();assert.ok(page.url().endsWith('/cases/'));
-  const projectSlugs=['order-scheduling','custom-packaging','chain-operations'];
-  const books=page.locator('.project-book');
-  assert.equal(await books.count(),projectSlugs.length);
-  assert.equal(await page.getByRole('link',{name:/阅读案例/}).count(),3);
-  await books.first().click();
-  for(const slug of projectSlugs){
-    await page.waitForURL(origin+contract.basePath+'cases/projects/'+slug+'/');
-    await page.locator('.study-art img').evaluate(image=>image.decode());
-    assert.equal(await page.locator('.project-data tbody tr').count(),8);
-    assert.equal(await page.locator('.study-contents a').count(),4);
-    if(slug==='custom-packaging'){
+  const interactive=variant.javaScriptEnabled!==false;
+  const capture=['390','1440'].includes(variant.name);
+  const shot=async name=>page.screenshot({path:resolve(evidence,variant.name+'-'+name+'.png'),animations:'disabled',fullPage:true});
+  await load('cases/');
+  const cards=page.locator('.topic-link:visible');
+  assert.equal(await cards.count(),15);
+  assert.equal(await page.locator('.project-tile').count(),6);
+  if(capture){
+    await page.locator('main img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode()})));
+    const firstTitle=await page.locator('.project-tile h3').first().boundingBox();
+    assert.ok(firstTitle.y+firstTitle.height<variant.height,'First case visible');
+    await shot('library');
+  }
+  if(interactive){
+    for(const category of new Set(contract.scenarios.map(s=>s.category))){
+      await page.locator('[data-filter="'+category+'"]').click();
+      assert.equal(new URL(page.url()).searchParams.get('category'),category);
+      assert.equal(await cards.count(),3);
+      assert.equal(await page.locator('.category-bar [aria-pressed="true"]').count(),1);
+    }
+    await page.reload({waitUntil:'load'});
+    assert.equal(await cards.count(),3);
+    await cards.first().click();
+    assert.equal(await page.locator('[data-return] span').textContent(),'返回本类场景');
+    await page.locator('[data-return]').click();
+    await page.waitForFunction(()=>document.activeElement.id.startsWith('item-S'));
+    assert.equal(await cards.count(),3);
+    await page.locator('[data-filter=""]').click();
+    assert.equal(await cards.count(),15);
+    assert.equal(new URL(page.url()).searchParams.has('category'),false);
+    if(capture){
+      for(const [category,count]of [['制造与工业',4],['园区与经营',3],['运营与服务',3],['invalid',15]]){
+        await page.goto(origin+contract.basePath+'cases/?category='+encodeURIComponent(category)+'#catalog');
+        assert.equal(await cards.count(),count);
+        assert.equal(new URL(page.url()).searchParams.has('category'),count!==15);
+      }
+    }
+  } else assert.ok(await page.locator('.category-bar').isHidden());
+  const seen=[],projectSlugs=[];
+  for (const item of [...contract.projects,...contract.scenarios]){
+    const route='cases/'+(item.kind?'projects/':'')+item.slug+'/';
+    console.log('check',variant.name,item.id);
+    await load(route);
+    const image=page.locator(item.kind?'.study-art img':'.topic-cover img');
+    await image.evaluate(img=>img.decode());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Overflow '+route);
+    assert.equal(await page.locator('.case-exit a[href="#contact"]').count(),1);
+    assert.equal(await page.locator('.case-exit button').isVisible(),interactive);
+    if(capture)await shot(item.id);
+    if(item.kind){
+      projectSlugs.push(item.slug);
+      assert.equal(await page.locator('.project-data tbody tr').count(),item.rows);
+      assert.equal(await page.locator('.study-contents a').count(),4);
+      if(item.slug==='custom-packaging'){
       assert.ok(await page.locator('.time-bars li>span').evaluateAll(labels=>labels.length===4&&labels.every(label=>
         label.getBoundingClientRect().height<=parseFloat(getComputedStyle(label).lineHeight)+1)));
       assert.ok(await page.locator('.time-bar').evaluateAll(bars=>bars.length===8&&bars.every(bar=>bar.scrollWidth<=bar.clientWidth+1)));
-    }
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Project overflow '+slug);
-    if(variant.name==='390'||variant.name==='1440'||fallback){
+      }
+      if(item.hours){
+        const select=page.locator('.volume select');
+        assert.equal(await select.isVisible(),interactive);
+        assert.equal(await page.locator('[data-hours]').textContent(),String(item.hours[1]));
+        if(interactive)for(const index of [0,2]){
+          await select.selectOption({index});
+          assert.equal(await page.locator('[data-hours]').textContent(),String(item.hours[index]));
+        }
+      }
+      if (capture||fallback) {
       const example=page.locator('.project-role details').first();
       const text=example.locator('.details-panel');
       const toggle=example.locator('summary');
@@ -93,14 +129,15 @@ try{
       await text.waitFor({state:'visible'});
       await toggle.click();
       await text.waitFor({state:'hidden'});
+        await page.locator('.project-turn [rel="next"]').click();
+        assert.ok(page.url().endsWith('/'+contract.projects[projectSlugs.length%6].slug+'/'));
+      }
+    } else {
+      assert.equal(await page.locator('#workflow li').count(),4);
+      assert.equal(await page.locator('#deliverables dd').count(),4);
+      seen.push(item.slug);
     }
-    await page.locator('.project-turn [rel="next"]').click();
   }
-  await page.waitForURL(origin+contract.basePath+'cases/projects/'+projectSlugs[0]+'/');
-  await page.locator('.project-crumb a').click();
-  await page.waitForURL(origin+contract.basePath+'cases/#projects');
-  const seen=[];
-  for(const slug of (['390','1440'].includes(variant.name)?contract.scenarios.map(x=>x.slug):['smart-campus'])){await load('cases/'+slug+'/');assert.equal(await page.locator('.scenario-workflow li').count(),4);assert.equal(await page.locator('.output-grid>div').count(),4);seen.push(slug);}
   await load('capabilities/');for(const family of contract.capabilities)assert.ok((await page.locator('main').innerText()).includes(family.title));
   await load('approach/');assert.equal(await page.locator('.delivery-steps>li').count(),6);assert.equal(await page.locator('.engagement-grid article').count(),4);
   const first=page.locator('.smooth-details').first();await first.locator('summary').click();await page.waitForTimeout(470);assert.equal(await first.getAttribute('open'),'');assert.ok(await first.locator('.details-panel').isVisible());await first.locator('summary').click();await page.waitForTimeout(350);assert.equal(await first.getAttribute('open'),null);

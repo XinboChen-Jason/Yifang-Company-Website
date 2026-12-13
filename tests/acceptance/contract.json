@@ -149,44 +149,212 @@
   "contentBaseline": "Owner-requested redesign on 2026-12-01; company/scenario PDF pp.1–19 supersedes old presentation and generated cases. Privacy hashes and resource budgets unchanged.",
   "scenarios": [
     {
+      "id": "S01",
       "slug": "industrial-knowledge",
-      "title": "制造与工业知识工程"
+      "title": "图纸版本与岗位知识",
+      "category": "制造现场",
+      "related": "S06"
     },
     {
+      "id": "S02",
       "slug": "production-planning",
-      "title": "排产与订单协同"
+      "title": "急单排产与交期",
+      "category": "制造现场",
+      "related": "P01"
     },
     {
+      "id": "S03",
       "slug": "smart-campus",
-      "title": "智慧园区一体化管理"
+      "title": "园区巡检与复验",
+      "category": "经营管理",
+      "related": "S06"
     },
     {
+      "id": "S04",
       "slug": "enterprise-brain",
-      "title": "经营决策与企业知识中枢"
+      "title": "经营问数与依据",
+      "category": "经营管理",
+      "related": "P03"
     },
     {
+      "id": "S05",
       "slug": "business-insight",
-      "title": "经营看板与收入分析"
+      "title": "收入看板与差异",
+      "category": "经营管理",
+      "related": "P03"
     },
     {
+      "id": "S06",
       "slug": "field-service",
-      "title": "售后与设备运维协同"
+      "title": "现场工单与设备履历",
+      "category": "制造现场",
+      "related": "S01"
     },
     {
+      "id": "S07",
       "slug": "supply-chain",
-      "title": "供应链与订单履约协同"
+      "title": "订单履约与回执",
+      "category": "商品履约",
+      "related": "P02"
     },
     {
+      "id": "S08",
       "slug": "content-operations",
-      "title": "内容生产与账号运营"
+      "title": "活动改价与内容审校",
+      "category": "内容与服务",
+      "related": "P05"
     },
     {
+      "id": "S09",
       "slug": "service-operations",
-      "title": "全渠道客服与工单协同"
+      "title": "客服与人工接管",
+      "category": "内容与服务",
+      "related": "S04"
     },
     {
+      "id": "S10",
       "slug": "commerce-operations",
-      "title": "商品运营与多平台上架"
+      "title": "多平台上架复核",
+      "category": "商品履约",
+      "related": "P05"
+    },
+    {
+      "id": "S11",
+      "slug": "inquiry-routing",
+      "title": "询盘归并与分派",
+      "category": "销售与提案",
+      "related": "P04"
+    },
+    {
+      "id": "S12",
+      "slug": "custom-pricing",
+      "title": "非标核价与权限",
+      "category": "销售与提案",
+      "related": "P02"
+    },
+    {
+      "id": "S13",
+      "slug": "product-validation",
+      "title": "竞品研究与试销",
+      "category": "商品履约",
+      "related": "P05"
+    },
+    {
+      "id": "S14",
+      "slug": "creator-partnerships",
+      "title": "达人合作与分成",
+      "category": "内容与服务",
+      "related": "P05"
+    },
+    {
+      "id": "S15",
+      "slug": "creative-library",
+      "title": "提案知识与素材复用",
+      "category": "销售与提案",
+      "related": "P06"
+    }
+  ],
+  "projects": [
+    {
+      "id": "P01",
+      "slug": "order-scheduling",
+      "title": "排产与订单协同",
+      "kind": "record",
+      "related": "S02",
+      "rows": 3,
+      "terms": [
+        "SO-2609-0137",
+        "6 张工单",
+        "1.5 天",
+        "150 分钟",
+        "10 分钟"
+      ]
+    },
+    {
+      "id": "P02",
+      "slug": "custom-packaging",
+      "title": "定制包装全域销售协同与智能决策中枢",
+      "kind": "record",
+      "related": "S12",
+      "rows": 4,
+      "terms": [
+        "DS-2606-0074",
+        "95 分钟",
+        "20 分钟",
+        "113 分钟"
+      ]
+    },
+    {
+      "id": "P03",
+      "slug": "chain-operations",
+      "title": "连锁经营全域协同与智能决策中枢",
+      "kind": "record",
+      "related": "S04",
+      "rows": 2,
+      "terms": [
+        "AL-2606-073",
+        "此前七日",
+        "6 月 19 日",
+        "12 分钟"
+      ]
+    },
+    {
+      "id": "P04",
+      "slug": "export-quotation",
+      "title": "外贸询盘、分批报价与跟单",
+      "kind": "solution",
+      "related": "S11",
+      "rows": 3,
+      "terms": [
+        "1,200 套",
+        "核价员",
+        "双语回信",
+        "90 小时"
+      ],
+      "hours": [
+        36,
+        90,
+        180
+      ]
+    },
+    {
+      "id": "P05",
+      "slug": "cross-border-commerce",
+      "title": "跨境电商从选品到补货",
+      "kind": "solution",
+      "related": "S13",
+      "rows": 3,
+      "terms": [
+        "TikTok Shop",
+        "Amazon",
+        "Shopify",
+        "六件套",
+        "42 小时"
+      ],
+      "hours": [
+        21,
+        42,
+        84
+      ]
+    },
+    {
+      "id": "P06",
+      "slug": "brand-creative",
+      "title": "品牌策划与广告创意协作",
+      "kind": "solution",
+      "related": "S15",
+      "rows": 3,
+      "terms": [
+        "早餐，顺路。",
+        "主创",
+        "10 项任务",
+        "104 小时"
+      ],
+      "hours": [
+        52,
+        104,
+        156
+      ]
     }
   ]
 }

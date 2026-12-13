@@ -1,0 +1,92 @@
+---
+import { projects, projectUrl, projectLabel, type Project } from '../data/projects';
+import { scenarios, legacyGroups, scenarioUrl, type Scenario } from '../data/scenarios';
+import Arrow from './Arrow.astro';
+interface Props { item: Project | Scenario }
+const { item } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const all = [...projects, ...scenarios];
+const path = (v: Project | Scenario) => 'kind' in v ? projectUrl(v) : scenarioUrl(v);
+const related = (item.id==='P05' ? [item.related,'S08','S10','S14'] : [item.related])
+  .map(id=>all.find(v=>v.id===id)!);
+const sources = all.filter(v=>v.related===item.id || (v.id==='P05' && ['S08','S10','S14'].includes(item.id)))
+  .map(v=>[v.id,path(v),'kind' in v?'返回项目案例':'返回业务场景', ...('category' in v ? [v.category,...Object.keys(legacyGroups).filter(k=>legacyGroups[k].includes(v.id))] : [])]);
+const groups = 'category' in item ? [item.category,...Object.keys(legacyGroups).filter(k=>legacyGroups[k].includes(item.id))] : [];
+---
+<aside class="case-exit wrap" aria-label="咨询与延伸阅读" data-sources={JSON.stringify(sources)} data-valid={JSON.stringify(groups)}>
+  <div>
+    <h2>{item.action}</h2>
+    <p class="invitation" tabindex="-1">{item.invite}</p>
+    <div class="actions">
+      <a class="inline-link" href="#contact">联系易方 <Arrow /></a>
+      <button type="button" hidden>复制咨询句</button>
+    </div>
+    <p class="copy-result" role="status"></p>
+  </div>
+  <nav aria-label="相关案例">
+    {related.map(v=><a class="related" id={'read-'+v.id} href={path(v)+'?from='+item.id}>
+      <div><span>{'kind' in v?projectLabel(v):v.title}</span>
+      <strong>{'kind' in v?v.headline.join(''):v.question}</strong></div>
+      <Arrow />
+    </a>)}
+    <a class="inline-link" href={base+'cases/#catalog'}>全部场景 <Arrow /></a>
+  </nav>
+</aside>
+<script>
+  const aside=document.querySelector<HTMLElement>('.case-exit')!;
+  const params=new URLSearchParams(location.search);
+  const back=document.querySelector<HTMLAnchorElement>('[data-return]')!;
+  const sources: string[][]=JSON.parse(aside.dataset.sources!);
+  const valid: string[]=JSON.parse(aside.dataset.valid!);
+  const source=sources.find(([id])=>id===params.get('from'));
+  const category=params.get('category') || '';
+  if (source) {
+    const id=back.hash.slice('#item-'.length);
+    const origin=params.get('origin') || '';
+    const url=new URL(source[1],location.href);
+    if (source.slice(3).includes(origin)) url.searchParams.set('category',origin);
+    back.href=url.href+'#read-'+id;
+    back.querySelector('span')!.textContent=source[2];
+  } else if (valid.includes(category)) {
+    back.search=new URLSearchParams({category}).toString();
+    back.querySelector('span')!.textContent='返回本类场景';
+    aside.querySelectorAll<HTMLAnchorElement>('.related').forEach(a=>{
+      const url=new URL(a.href);
+      url.searchParams.set('origin',category);
+      a.href=url.href;
+    });
+  }
+  const copy=aside.querySelector('button')!;
+  const sentence=aside.querySelector<HTMLElement>('.invitation')!;
+  const result=aside.querySelector('.copy-result')!;
+  copy.hidden=false;
+  copy.addEventListener('click', async ()=>{
+    try {
+      await navigator.clipboard.writeText(sentence.textContent!.trim());
+      result.textContent='已复制，可粘贴到微信。';
+    } catch {
+      sentence.focus({preventScroll:true});
+      const range=document.createRange();
+      range.selectNodeContents(sentence);
+      const selection=getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      result.textContent='请手动复制上方文字。';
+    }
+  });
+</script>
+<style>
+  .case-exit {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:10%;padding:clamp(46px,6vw,92px) 0;border-top:1px solid var(--line);align-items:start}
+  .case-exit h2 {font-size:clamp(25px,2.35vw,36px)}
+  .invitation {color:#354a64;margin:18px 0;user-select:text}
+  .actions {display:flex;align-items:center;gap:30px;flex-wrap:wrap}
+  button {font-size:15px;min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:5px;padding:0}
+  .copy-result {font-size:14px;color:#3d5776}
+  .related {display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:16px 0;scroll-margin-top:calc(var(--header) + 100px)}
+  .related:first-child {padding-top:0}
+  .related span {display:block;font-size:14px;color:#194bd2;margin-bottom:5px}
+  .related strong {font-size:clamp(17px,1.4vw,21px);line-height:1.6}
+  .related:hover {color:#194bd2}
+  nav .inline-link {margin-top:10px}
+  @media(max-width:850px) {.case-exit{grid-template-columns:1fr;gap:34px}}
+</style>

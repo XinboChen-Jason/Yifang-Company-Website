@@ -1,22 +1,16 @@
 ---
-import HomeIllustration from './HomeIllustration.astro';
-import {scenarios,type Scenario} from '../data/scenarios';
-import Photo from './Photo.astro';
-import Arrow from './Arrow.astro';
-interface Props {items?:readonly Scenario[]; filterable?:boolean; illustrations?:ImageMetadata[];}
-const {items=scenarios,filterable=false,illustrations}=Astro.props;
-const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
+import CaseArt from './CaseArt.astro';
+import { categories, scenarios, scenarioUrl, legacyGroups } from '../data/scenarios';
 ---
-<div class="scenario-grid">{items.map((item,i)=><article class="scenario-card" data-category={filterable?item.category:undefined}>
-  <a href={`${base}cases/${item.slug}/`} class="scenario-card-link"><div class="scenario-photo">
-    {illustrations?.[i] ?
-      <HomeIllustration art={illustrations[i]} /> :
-      <Photo kind={item.image} sizes="(max-width:767px) calc(100vw - 48px), (max-width:1100px) calc((100vw - 112px) / 2), 420px" />}
-    </div>
-    {illustrations && <h3>{item.title}</h3>}
-    <p class="card-category">{item.number}<span>{item.category}</span></p>
-    {!illustrations && <h3>{item.title}</h3>}
-    <p class="card-summary">{item.summary}</p>
-    <span class="inline-link">查看场景 <Arrow /></span>
-  </a>
-</article>)}</div>
+<div class="topic-grid">
+  {categories.flatMap(name=>scenarios.filter(s=>s.category===name)).map(s=>
+    <a class="topic-link" id={'item-'+s.id} href={scenarioUrl(s)}
+       data-groups={[s.category,...Object.keys(legacyGroups).filter(key=>legacyGroups[key].includes(s.id))].join(',')}>
+      <div class="topic-art"><CaseArt slug={s.slug} variant="gallery" /></div>
+      <div>
+        <span>{s.category} · {s.title}</span>
+        <h3>{s.question}</h3>
+      </div>
+    </a>
+  )}
+</div>

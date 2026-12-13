@@ -5,6 +5,11 @@ import ProjectArt from '../../../components/ProjectArt.astro';
 import ProjectRecord from '../../../components/ProjectRecord.astro';
 import { projects, projectUrl, type Project } from '../../../data/projects';
 import { studies } from '../../../data/studies';
+import Efficiency from '../../../components/Efficiency.astro';
+import Revision from '../../../components/Revision.astro';
+import CaseExit from '../../../components/CaseExit.astro';
+import { solutions, totals } from '../../../data/solutions';
+import { projectLabel } from '../../../data/projects';
 import '../../../styles/projects.css';
 
 export function getStaticPaths() {
@@ -16,25 +21,35 @@ export function getStaticPaths() {
 
 interface Props { project: Project; next: Project }
 const { project, next } = Astro.props;
-const study = studies[project.slug];
-const library = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'cases/#projects';
+const study = project.kind==='record' ? studies[project.slug] : undefined;
+const solution = project.kind==='solution' ? solutions[project.slug] : undefined;
+const time = solution && totals(solution.estimate);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const library = base + 'cases/#item-'+project.id;
 const chapters = [
-  ['field', '现场调研'], ['record', '运行实录'], ['results', '前后对比'], ['handover', '交付验收'],
+  ['record', study?'运行实录':'业务判断'], ['field', study?'现场取舍':'协作流程'],
+  ['results',study?'前后对比':'效率测算'], ['handover',study?'交付验收':'试点交付'],
 ];
+const roles = study?.functions ?? solution!.roles.map(([title, description, more, detail])=>({title, description, more, detail}));
+const checks = study?.checks ?? solution!.checks;
+const label = projectLabel(project);
 ---
-<SiteLayout title={`${project.title} — 项目案例 — 易方 MODUS`} description={project.description}>
+<SiteLayout title={project.title+' — '+label+' — 易方 MODUS'} description={label+' · '+project.description}>
   <article class="study">
     <nav class="project-crumb wrap" aria-label="面包屑">
-      <a href={library}><Arrow direction="left" /> 项目案例</a>
-      <span aria-current="page">{project.industry}</span>
+      <a data-return href={library}><Arrow direction="left" /> <span>返回项目案例</span></a>
+      <span aria-current="page">{label}</span>
     </nav>
     <header class="study-cover wrap">
       <div>
+        <div class="industry">{project.industry}</div>
         <h1>{project.headline.map(line => <span>{line}</span>)}</h1>
         <p>{project.description}</p>
         <a class="study-outcome" href="#results">
-          <span>{project.result[0]}</span>
-          <strong>{project.result[1]} <Arrow /> <em>{project.result[2]}</em></strong>
+          <span>{project.metric}</span>
+          <strong>{project.kind==='record'?project.before:time!.manual+' '+solution!.estimate.unit} <Arrow />
+            <em>{project.kind==='record'?project.after:time!.assisted+' '+solution!.estimate.unit}</em>
+          </strong>
         </a>
       </div>
       <div class="study-art"><ProjectArt project={project} cover /></div>
@@ -43,27 +58,23 @@ const chapters = [
     <nav aria-label="案例目录" class="study-contents">
       <div class="wrap">
         <span>{project.title}</span>
-        {chapters.map(([id,label]) => <a href={'#' + id}>{label}</a>)}
+        {chapters.map(([id,name]) => <a href={'#' + id}>{name}</a>)}
       </div>
     </nav>
+    {project.kind==='record' ? <ProjectRecord project={project} /> : <Revision id={project.id} data={solution!} />}
 
-    <section id="field" class="wrap study-spread field-study">
+    <section id="field" class="wrap study-spread project-roles">
+      <h2>{study?.system ?? solution!.system}</h2>
       <div>
-        <h2>{study.question.split(/(?<=，)/).map(line => <span>{line}</span>)}</h2>
-        <p class="field-location">{project.subject}</p>
-      </div>
-      <div class="field-copy">
-        <p>{study.situation}</p>
-        <p>{study.fieldwork}</p>
-      </div>
-    </section>
-
-    <ProjectRecord project={project} />
-
-    <section class="wrap study-spread project-roles">
-      <h2>{study.system.split(/(?<=，)/).map(line => <span>{line}</span>)}</h2>
-      <div>
-        {study.functions.map(entry => (
+        {study && <div class="project-role">
+          <h3>{study.question}</h3>
+          <p>{study.situation}</p>
+          <details class="smooth-details">
+            <summary>怎样核对现场流程<span class="plus-icon" aria-hidden="true"></span></summary>
+            <div class="details-panel"><div>{project.subject}。{study.fieldwork}</div></div>
+          </details>
+        </div>}
+        {roles.map(entry => (
           <div class="project-role">
             <h3>{entry.title}</h3>
             <p>{entry.description}</p>
@@ -75,42 +86,39 @@ const chapters = [
         ))}
       </div>
     </section>
-
-    <section id="results" class="project-data">
+    {study ? <section id="results" class="project-data">
       <div class="wrap">
-        <h2>上线前后，哪些指标变了？</h2>
+        <h2>上线前后，时间花在哪？</h2>
         <table>
-          <caption>本项目的八项运行数据，按相同业务环节对照。</caption>
+          <caption>{project.industry} · {project.id==='P02'?'按每单四项人工投入相加，节省 113 分钟。生产和等待时间另计。':project.id==='P03'?'门店盘点和总部查询分别计时，西城店的处置时间见运行实录。':'转排产、急单重排和销售答复各自计时，三段用时不能相加。'}</caption>
           <thead><tr><th scope="col">指标</th><th scope="col">上线前</th><th scope="col">上线后</th><th scope="col">统计口径</th></tr></thead>
           <tbody>
-            {study.measures.map(([label, before, after, basis]) => (
+            {study.measures.map(([name, before, after, basis]) => (
               <tr>
-                <th scope="row">{label}</th>
-                <td>{before}</td><td>{after}</td>
-                <td><span>统计口径</span>{basis}</td>
+                <th scope="row">{name}</th><td>{before}</td><td>{after}</td><td><span>统计口径</span>{basis}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </section>
+    </section> : <Efficiency model={solution!.estimate} name={project.industry} />}
 
     <section id="handover" class="wrap study-spread project-checks">
       <div>
-        <h2>{project.duration}，从调研到移交</h2>
-        <p>{study.rollout}</p>
-        <p>{study.handover}</p>
+        <h2>{project.kind==='record'?project.duration+'，从调研到移交':solution!.deliver}</h2>
+        <p>{study?.rollout ?? solution!.rollout}</p>
+        <p>{study?.handover ?? solution!.handover}</p>
       </div>
       <div>
-        <h3>验收记录</h3>
-        <dl>{study.checks.map(([label, score]) => <div><dt>{label}</dt><dd>{score}</dd></div>)}</dl>
+        <h3>{study?'验收记录':'交付物与验收方法'}</h3>
+        <dl>{checks.map(([name, test]) => <div><dt>{name}</dt><dd>{test}</dd></div>)}</dl>
       </div>
     </section>
-
+    <CaseExit item={project} />
     <nav class="wrap project-turn" aria-label="继续阅读">
       <a href={library} class="inline-link"><Arrow direction="left" /> 返回项目案例</a>
       <a href={projectUrl(next)} rel="next">
-        <div><span>下一篇</span><strong>{next.title}</strong></div>
+        <div><span>下一篇 · {projectLabel(next)}</span><strong>{next.title}</strong></div>
         <Arrow />
       </a>
     </nav>

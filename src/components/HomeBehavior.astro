@@ -57,19 +57,4 @@
   window.addEventListener('pageshow',schedule);
   motion.addEventListener?.('change',schedule);
 
-  // Touch users can pan the selection directly. Buttons also support a keyboard
-  // and stop at the real ends of the list, including after a phone rotation.
-  const strip = root.querySelector<HTMLElement>('#cases .scenario-grid')!;
-  const buttons = root.querySelectorAll<HTMLButtonElement>('.case-scroll button');
-  const sync = () => {
-    buttons[0].disabled = strip.scrollLeft < 2;
-    buttons[1].disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
-  };
-  buttons.forEach((button,index) => button.addEventListener('click', () => {
-    const distance = strip.children[1].getBoundingClientRect().x - strip.children[0].getBoundingClientRect().x;
-    strip.scrollBy({left:(index ? 1 : -1) * distance, behavior:motion.matches ? 'instant' : 'smooth'});
-  }));
-  strip.addEventListener('scroll',sync,{passive:true});
-  window.addEventListener('resize',sync,{passive:true});
-  sync();
 </script>

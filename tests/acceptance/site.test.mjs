@@ -10,29 +10,38 @@ const output=await files(root);
 const pages=new Map(await Promise.all(output.filter(p=>extname(p)==='.html').map(async path=>[relative(root,path).replaceAll('\\','/'),await readFile(path,'utf8')])));
 const home=pages.get('index.html');
 const plain=s=>s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
-test('all eighteen pages have Chinese semantic content and unique identity',()=>{
- assert.equal(pages.size,18);
+test('all twenty-six pages have Chinese semantic content and unique identity',()=>{
+ assert.equal(pages.size,26);
  for(const [path,html]of pages){assert.match(html,/<html[^>]+lang="zh-CN"/);assert.match(html,/<title[^>]*>[^<]*易方/);assert.equal((html.match(/<h1\b/g)||[]).length,1,path);for(const tag of ['header','main','footer'])assert.match(html,new RegExp('<'+tag+'\\b'));assert.match(html,/<link[^>]+rel="canonical"/);assert.ok(plain(html).length>400);assert.doesNotMatch(html,/<iframe\b|<form\b/i);}
 });
-test('three project studies precede the intact ten-scenario catalogue and keep their own reading order',()=>{
+test('six projects have distinct evidence, chapters and consultation routes',()=>{
  const list=pages.get('cases/index.html');
  assert.ok(list.indexOf('id="projects"')>=0 && list.indexOf('id="projects"')<list.indexOf('id="catalog"'));
- const projects=[
-  ['order-scheduling','排产与订单协同','SO-2609-0137','99.2%'],
-  ['custom-packaging','定制包装全域销售协同与智能决策中枢','DS-2606-0074','94%'],
-  ['chain-operations','连锁经营全域协同与智能决策中枢','AL-2606-073','4.2 天'],
- ];
+ assert.equal((list.match(/class="project-tile"/g)||[]).length,6);
  const url=slug=>contract.basePath+'cases/projects/'+slug+'/';
- assert.equal((list.match(/class="project-book"/g)||[]).length,3);
- for(const [i,[slug,title,record,measure]] of projects.entries()){
-  const html=pages.get('cases/projects/'+slug+'/index.html');
-  assert.ok(html && plain(list).replaceAll(' ','').includes(title) && list.includes('href="'+url(slug)+'"'),slug);
-  for(const phrase of [title,record,measure,'现场调研','运行实录','前后对比','交付验收','验收记录'])assert.ok(plain(html).includes(phrase),slug+' '+phrase);
-  for(const id of ['field','record','results','handover'])assert.ok(html.includes('href="#'+id+'"')&&html.includes('id="'+id+'"'));
-  assert.equal((html.match(/<th scope="row"/g)||[]).length,8);
-  assert.ok(html.includes('href="'+url(projects[(i+1)%projects.length][0])+'" rel="next"'));
-  assert.ok(html.includes('href="'+contract.basePath+'cases/#projects"'));
+ const { projects }=contract;
+ for(const [i,item] of projects.entries()){
+   const {slug,kind,title,terms,id,related,rows}=item;
+   const html=pages.get('cases/projects/'+slug+'/index.html');
+   assert.ok(html && home.includes('href="'+url(slug)+'"') && list.includes('href="'+url(slug)+'"'),slug);
+   const text=plain(html);
+   const type=kind==='record'?'项目实录':'项目方案示例';
+   for(const phrase of [title,type,...terms,...(kind==='record'?['运行实录','前后对比','交付验收','验收记录']:['流程示例','效率测算','测算条件','试点交付','系统协同'])]) assert.ok(text.includes(phrase),slug+' '+phrase);
+   if(kind==='solution'){
+     for(const element of ['<title>','name="description"','property="og:description"'])assert.ok(html.slice(html.indexOf(element),html.indexOf(element)+180).includes(type));
+     assert.doesNotMatch(text,/上线前|上线后|实际节省|方案推演|已验收/);
+   }
+   let last=0;
+   for(const anchor of ['record','field','results','handover']){
+     const pos=html.indexOf('id="'+anchor+'"');
+     assert.ok(pos>last&&html.includes('href="#'+anchor+'"'));last=pos;
+   }
+   assert.equal((html.match(/<th scope="row"/g)||[]).length,rows);
+   assert.ok(html.includes('href="'+url(projects[(i+1)%projects.length].slug)+'" rel="next"'));
+   assert.ok(html.includes('href="'+contract.basePath+'cases/#item-'+id+'"'));
+   assert.ok(html.includes('id="read-'+related+'"') && html.includes('href="#contact"'));
  }
+ assert.equal(new Set([...pages.values()].map(html=>html.match(/<title>(.*?)<\/title>/)[1])).size,pages.size);
 });
 test('hero uses the approved headline and accessible motion with responsive stills',()=>{
  const hero=home.match(/<section\b[^>]*id="home"[^>]*>([\s\S]*?)<\/section>/)[1];
@@ -59,9 +68,20 @@ test('all six capability families and twenty-four services come from the PDF',()
  for(const group of contract.capabilities){assert.ok(html.includes(group.title));for(const point of group.points)assert.ok(html.includes(point),point);}
  for(const layer of ['场景与岗位应用','智能体编排与协同','模型与知识能力','数据与系统集成','基础设施与部署'])assert.ok(html.includes(layer));
 });
-test('all ten scenario stories have their own deliverables, metrics and judgment boundaries',()=>{
- const list=pages.get('cases/index.html');assert.equal((list.match(/class="scenario-card"/g)||[]).length,10);
- for(const item of contract.scenarios){assert.ok(plain(list).includes(item.title));const html=pages.get('cases/'+item.slug+'/index.html');assert.ok(html,item.slug);assert.ok(plain(html).includes(item.title));for(const phrase of ['交付链路','交付物与验收口径','验收关注','清晰的判断','关联能力层'])assert.ok(plain(html).includes(phrase),item.slug+phrase);assert.equal((html.match(/class="output-number"/g)||[]).length,4);}
+test('fifteen scenarios each have four steps, four checks and a related path',()=>{
+ const list=pages.get('cases/index.html');
+ assert.equal((list.match(/class="topic-link"/g)||[]).length,15);
+ assert.equal(contract.scenarios.length,15);
+ for(const item of contract.scenarios){
+   assert.ok(plain(list).includes(item.title));
+   const html=pages.get('cases/'+item.slug+'/index.html');
+   assert.ok(html,item.slug);
+   for(const phrase of [item.title,item.category,'碰到例外','怎么验收','先试哪一步','复制咨询句'])assert.ok(plain(html).includes(phrase),item.slug+phrase);
+   const article=html.match(/<article[^>]*>([\s\S]*?)<\/article>/)[1];
+   assert.equal((article.match(/<li\b/g)||[]).length,4);
+   assert.equal((article.match(/<dd\b/g)||[]).length,4);
+   for(const ref of ['href="#workflow"','href="#deliverables"','href="#contact"','id="read-'+item.related+'"'])assert.ok(article.includes(ref));
+ }
  assert.ok(!pages.has('cases/global-trade/index.html'));assert.doesNotMatch([...pages.values()].map(plain).join(' '),/提升\s*\d+%|降低\s*\d+%|客户评价|合作伙伴标志/);
 });
 test('six delivery stages and four cooperation modes are explicit',()=>{
@@ -105,7 +125,7 @@ test('only the approved contact appears in each footer and biographies remain ex
    const content=await readFile(file,'utf8');
    for(const forbidden of contract.privateIdentityHashes){
      let scanned=file===resolve(root,'about/index.html')&&approved.has(forbidden.sha256)?content.replace(team[0],''):content;
-     // Only the exact footer link on the eighteen HTML pages may contain this number.
+     // Only the exact footer link on the twenty-six HTML pages may contain this number.
      if(forbidden.sha256===digest(phone)&&contacts.has(file))scanned=scanned.replace(contacts.get(file),'');
      for(let i=0;i<=scanned.length-forbidden.length;i++){
        if(digest(scanned.slice(i,i+forbidden.length))===forbidden.sha256)assert.fail('Private identity emitted: '+relative(root,file));
