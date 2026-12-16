@@ -1,15 +1,18 @@
 ---
+import { examples } from '../data/scenarioExamples';
 import CaseArt from './CaseArt.astro';
 import { categories, scenarios, scenarioUrl, legacyGroups } from '../data/scenarios';
 ---
 <div class="topic-grid">
   {categories.flatMap(name=>scenarios.filter(s=>s.category===name)).map(s=>
     <a class="topic-link" id={'item-'+s.id} href={scenarioUrl(s)}
+       data-keywords={[s.story, ...examples[s.id].delivery.flat(), examples[s.id].agent].join(' ')}
        data-groups={[s.category,...Object.keys(legacyGroups).filter(key=>legacyGroups[key].includes(s.id))].join(',')}>
       <div class="topic-art"><CaseArt slug={s.slug} variant="gallery" /></div>
       <div>
         <span>{s.category} · {s.title}</span>
         <h3>{s.question}</h3>
+        <p>{examples[s.id].brief}</p>
       </div>
     </a>
   )}

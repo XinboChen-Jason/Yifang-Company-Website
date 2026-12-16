@@ -1,0 +1,98 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props { project: Project }
+type Comparison = [metric: string, before: number, after: number, unit: string, basis: string];
+type Impact = { title: string; takeaway: string; comparisons: [Comparison, Comparison] };
+
+const results: Record<Project['id'], Impact> = {
+  P01: {
+    title: '答复客户更快了，车间能按期完工吗？',
+    takeaway: '计划员先查清缺料和插单的影响，再把确认过的日期交给销售。订单转排产从 150 分钟降到 10 分钟，按计划日期完成的工单占比也提高了 13 个百分点。',
+    comparisons: [
+      ['每单齐套核对', 90, 5, '分钟', '仓库现货、采购在途和待确认替代料，合并成一份可开工清单。'],
+      ['计划达成率', 82, 95, '%', '统计工单是否在计划完工日完成，检验排出的计划能否执行。'],
+    ],
+  },
+  P02: {
+    title: '100 个起订，每个礼盒能少摊多少人工？',
+    takeaway: '按一单 100 个礼盒折算，四项固定工作分到每个盒子上，从 1.40 分钟降到 0.27 分钟。按相同人工单价计算，这部分成本下降约 81%。业务员有空间报出更有竞争力的单价，同时守住订单毛利。',
+    comparisons: [
+      ['每只礼盒分摊的处理时间', 84, 16.2, '秒', '按四项合计的 140 分钟和 27 分钟分别除以 100，换算为秒。材料和上机成本另算。'],
+      ['同档报价一致率', 72, 100, '%', '抽查 300 份报价，对照同一渠道、同一款式和同一数量档，避免小单报错价。'],
+    ],
+  },
+  P03: {
+    title: '每周省下 4.8 小时，怎样更早发现风险？',
+    takeaway: '过去，三层管理人员都在合并报表。现在，门店可以按订单查缺货，区域督导按班次安排人手，总部能跟踪告警处理后的经营变化。按 100 家门店折算，每周少花 480 小时整理数据。',
+    comparisons: [
+      ['每店每周数据整理', 5.5, 0.7, '小时', '门店数据整合加上六个平台的数据整理，包含区域和总部汇总分析。'],
+      ['三端口径一致率', 68, 98, '%', '在门店、区域、总部之间核对同一指标。先排除口径差异，再追查经营异常。'],
+    ],
+  },
+  P04: {
+    title: '获客用时少了，首单和试单有多少？',
+    takeaway: '从 320 条历史会话回看，意向识别准确率从 63% 提升到 91%。业务员每月确认的有效意向从 29 条增至 69 条，更多精力可以放在选样、核价和推动买家下单上。',
+    comparisons: [
+      ['每月获客总工时', 575, 240, '小时', '从找买家到拿下试单，未成交线索也计入。上线后仍有 103 小时用于人工确认和处理异常。'],
+      ['每月首单或试单', 5, 15, '单', '取连续三个月的月单量中位数。从线索到首单都可回查客户档案。'],
+    ],
+  },
+  P05: {
+    title: '选品研究少用 5 小时，采购拿什么决定补货？',
+    takeaway: '买手把逐页翻评论的时间用在复测样品上。每月初选的 122 款里，进入试销的款还要算清三笔账，卖完能赚多少、可能退回多少、下一批何时到仓。采购据此决定追加、减量或暂缓。',
+    comparisons: [
+      ['单款研究与建档', 6, 1, '小时', '比较同规格的竞品、样品实测和成本。算上内容制作与达人合作，试销准备合计节省 10.5 小时。'],
+      ['补货依据完整率', 58, 100, '%', '统计同时具备净贡献、退货和交期记录的补货决策，让采购能核对选品判断。'],
+    ],
+  },
+  P06: {
+    title: '每套提案省下 69 小时，创意质量怎么把关？',
+    takeaway: '团队把找旧稿、出初版和批量改尺寸交给 AI。主创可以把时间用在现场能否看清、创意是否切题、素材能否使用上。验收时把生成失败的任务也计入，主创盲评通过率为 92%。',
+    comparisons: [
+      ['每套提案人工投入', 87, 18, '小时', '同样交付两条创意路线和一轮修改，仅视觉与渠道延展就从 44 小时降到 8 小时。'],
+      ['素材检索命中率', 54, 92, '%', '衡量一次检索就能找到可用素材的比例。主创盲评分开统计，衡量的是产出质量。'],
+    ],
+  },
+};
+const { project } = Astro.props;
+const { title, takeaway, comparisons } = results[project.id];
+---
+<h2>{title.split('，').map((line,index) => <span>{index ? line : line+'，'}</span>)}</h2>
+<p class="value-why">{takeaway}</p>
+<div class="value-pair">
+  {comparisons.map(([label, before, after, unit, basis]) => (
+    <figure class="value-chart">
+      <figcaption>{label}</figcaption>
+      {[before, after].map((value, index) => (
+        <div class="value-line">
+          <span>{index ? '上线后' : '上线前'}</span>
+          <i aria-hidden="true"><b style={{width: (100 * value / (unit === '%' ? 100 : Math.max(before,after))) + '%'}} /></i>
+          <strong>{value}{unit === '%' ? '' : ' '}{unit}</strong>
+        </div>
+      ))}
+      <p>{basis}</p>
+    </figure>
+  ))}
+</div>
+
+<style>
+  h2 span {display:inline-block;max-width:100%}
+  .value-why {max-width:49em; margin-top:1.1em; line-height:1.9; color:var(--muted); font-size:clamp(16px,1.3vw,19px)}
+  .value-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,6vw,98px);margin-block:clamp(32px,4vw,64px)}
+  .value-chart {margin:0;padding-top:20px;border-top:1px solid #acc1df}
+  figcaption {font-size:clamp(18px,1.55vw,23px);font-weight:650;line-height:1.5;margin-bottom:20px}
+  .value-line {display:grid;grid-template-columns:3.2em 1fr 5.7em;align-items:center;gap:12px;font-size:16px;min-height:40px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .value-line + .value-line {color:var(--action)}
+  .value-line i {background:#e1eaf8;height:10px}
+  .value-line b {display:block;background:#7e93b3;height:100%}
+  .value-line + .value-line b {background:currentColor}
+  .value-line strong {font-size:1.13em;text-align:right}
+  .value-chart p {font-size:15px;line-height:1.8;margin-top:15px;color:var(--muted)}
+  @media (max-width:760px) {
+    .value-pair {grid-template-columns:1fr}
+    .value-line {font-size:14px;gap:8px;min-height:34px}
+    .value-chart p {font-size:14px;margin-top:10px}
+    figcaption {margin-bottom:12px}
+  }
+</style>

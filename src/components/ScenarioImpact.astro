@@ -1,0 +1,73 @@
+---
+import Arrow from './Arrow.astro';
+import { examples } from '../data/scenarioExamples';
+import { projects,projectUrl } from '../data/projects';
+import type { Scenario } from '../data/scenarios';
+import { studies } from '../data/studies';
+interface Props { item: Scenario }
+const {item}=Astro.props;
+const {effort:[total,focus,unit,scope,measure],evidence}=examples[item.id];
+const source=evidence && projects.find(p=>p.id===evidence[0]);
+const result=source && studies[source.slug].measures.find(row=>row[0]===evidence?.[1]);
+if(evidence && (!source || !result)) throw new Error('Missing project evidence for '+item.id);
+---
+<section class="wrap effort" id="impact" aria-labelledby="impact-title">
+  <div class="effort-spread">
+    <div>
+      <h2 id="impact-title">人工省在哪一步？</h2>
+      <p>{scope}</p>
+      <h3>试点时这样量</h3>
+      <p>{measure}</p>
+    </div>
+    <figure class="work-bars">
+      <figcaption>核对量举例 <span>同一批 {total} {unit}</span></figcaption>
+      {[[total,'人工逐项查找'],[focus,'系统筛选后重点核对']].map(([n,label])=>
+        <div class="work-bar">
+          <div><span>{label}</span><strong>{n} <small>{unit}</small></strong></div>
+          <div class="track" aria-hidden="true"><i style={{width:(Number(n)/total*100)+'%'}}></i></div>
+        </div>
+      )}
+      <p>这里比较需要重点查看的数量。实际省时还要计入审核、补录和返工。</p>
+    </figure>
+  </div>
+  {source && result && <a class="evidence" href={projectUrl(source)+'#results'}>
+    <span>相关项目实录 · {source.industry}<b>{result[0]}</b></span>
+    <span class="evidence-result">{result[1]}<Arrow /><strong>{result[2]}</strong></span>
+    <span>{result[3]}<b>查看项目数据 <Arrow /></b></span>
+  </a>}
+  <details class="estimate" hidden>
+    <summary>用自己的业务量算一算<span class="plus-icon" aria-hidden="true"></span></summary>
+    <p>按同一种业务、同一批次大小填写。试用后把复核和返工也算进人工时间。数据只在本页计算。</p>
+    <div class="estimate-fields">
+      {['每月处理批次','原来每批人工分钟','试用后每批人工分钟'].map((label,i)=>
+        <label>{label}<input type="number" min={i===0?'1':'0'} step={i===0?'1':'any'} inputmode={i===0?'numeric':'decimal'} /></label>
+      )}
+      <output aria-live="polite">填写三项后查看每月工时变化</output>
+    </div>
+  </details>
+</section>
+<script>
+  const panel=document.querySelector<HTMLDetailsElement>('.estimate')!;
+  const fields=[...panel.querySelectorAll('input')];
+  const output=panel.querySelector('output')!;
+  const hint=output.textContent;
+  function compute(){
+    if(fields.some(el=>!el.validity.valid)){
+      output.textContent='批次请填正整数，用时请填非负数。';
+      return;
+    }
+    if(fields.some(el=>el.value==='')){
+      output.textContent=hint;
+      return;
+    }
+    const [volume,before,after]=fields.map(el=>el.valueAsNumber);
+    const minutes=volume*(before-after);
+    const hours=Math.abs(minutes)/60;
+    const amount=hours>=1?hours.toLocaleString('zh-CN',{maximumFractionDigits:2})+' 小时':Math.abs(minutes).toLocaleString('zh-CN',{maximumSignificantDigits:3})+' 分钟';
+    output.textContent=!Number.isFinite(hours)?'请检查输入范围':minutes===0?'每月人工工时持平':'每月预计'+(minutes>0?'节省':'增加')+' '+amount;
+  }
+  panel.hidden=false;
+  panel.addEventListener('input',compute);
+  addEventListener('pageshow',compute);
+  compute();
+</script>

@@ -16,7 +16,7 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 
   <section class="wrap capability-index" id="capability-matrix" aria-label="六项业务能力">
     {capabilities.map((group,i)=>(
-      <article>
+      <article id={'capability-'+group.english.split(' ')[0].toLowerCase()}>
         <CapabilityLines index={i} />
         <div>
           <h2>{group.title}</h2>

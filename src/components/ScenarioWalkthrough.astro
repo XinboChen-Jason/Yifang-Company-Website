@@ -1,0 +1,58 @@
+---
+import { examples } from '../data/scenarioExamples';
+import type { Scenario } from '../data/scenarios';
+
+interface Props { item: Scenario }
+const {item} = Astro.props;
+const {facts,branch,agent,answer} = examples[item.id];
+---
+<section id="example" class="workbench" aria-labelledby="example-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="example-title">AI 怎么处理这件事？</h2>
+      <span>业务示例</span>
+    </div>
+    <div class="workbench-body">
+      <div class="inputs">
+        {facts.map(([source,value])=><div class="source-line"><span>{source}</span><strong>{value}</strong></div>)}
+        <fieldset class="change" hidden>
+          <legend>{branch[0]}<span>切换条件看结果</span></legend>
+          {branch.slice(1).map((value,index)=>
+            <label>
+              <input type="radio" name="condition" value={index} checked={index===0} aria-controls="decision" />
+              <span>{value}</span>
+            </label>
+          )}
+        </fieldset>
+      </div>
+      <div class="reason">
+        <h3>AI 做了什么</h3>
+        <p>{agent}</p>
+        <div id="decision" aria-live="polite" aria-atomic="true">
+          {[answer[0],answer[2]].map((title,i)=>
+            <div class="decision-row">
+              <small>{branch[0]} · {branch[i+1]}</small>
+              <h3>{title}</h3>
+              <p>{i===0?answer[1]:item.exception}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const controls = document.querySelector<HTMLFieldSetElement>('.change')!;
+  const options = [...controls.querySelectorAll('input')];
+  const decisions = [...document.querySelectorAll<HTMLElement>('.decision-row')];
+  const exception = document.querySelector<HTMLElement>('.route .exception')!;
+  function update() {
+    // Keep the exception visible once, including with scripts disabled.
+    exception.hidden = options[1].checked;
+    decisions.forEach((row,i)=>row.hidden=!options[i].checked);
+  }
+  controls.addEventListener('change',update);
+  controls.hidden=false;
+  update();
+  addEventListener('pageshow',update);
+</script>

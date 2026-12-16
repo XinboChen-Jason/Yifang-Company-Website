@@ -7,9 +7,10 @@ const { item } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const all = [...projects, ...scenarios];
 const path = (v: Project | Scenario) => 'kind' in v ? projectUrl(v) : scenarioUrl(v);
-const related = (item.id==='P05' ? [item.related,'S08','S10','S14'] : [item.related])
-  .map(id=>all.find(v=>v.id===id)!);
-const sources = all.filter(v=>v.related===item.id || (v.id==='P05' && ['S08','S10','S14'].includes(item.id)))
+const relatedIds = (entry: Project | Scenario): readonly string[] =>
+  'kind' in entry ? entry.related : [entry.related];
+const related = relatedIds(item).map(id=>all.find(entry=>entry.id===id)!);
+const sources = all.filter(entry=>relatedIds(entry).includes(item.id))
   .map(v=>[v.id,path(v),'kind' in v?'返回项目案例':'返回业务场景', ...('category' in v ? [v.category,...Object.keys(legacyGroups).filter(k=>legacyGroups[k].includes(v.id))] : [])]);
 const groups = 'category' in item ? [item.category,...Object.keys(legacyGroups).filter(k=>legacyGroups[k].includes(item.id))] : [];
 ---
@@ -23,7 +24,8 @@ const groups = 'category' in item ? [item.category,...Object.keys(legacyGroups).
     </div>
     <p class="copy-result" role="status"></p>
   </div>
-  <nav aria-label="相关案例">
+  <nav aria-label="相关案例" class:list={{'project-links':'kind' in item}}>
+    {'kind' in item && <h2>从这个项目延伸的场景</h2>}
     {related.map(v=><a class="related" id={'read-'+v.id} href={path(v)+'?from='+item.id}>
       <div><span>{'kind' in v?projectLabel:v.title}</span>
       <strong>{'kind' in v?v.headline.join(''):v.question}</strong></div>
@@ -45,14 +47,21 @@ const groups = 'category' in item ? [item.category,...Object.keys(legacyGroups).
     const origin=params.get('origin') || '';
     const url=new URL(source[1],location.href);
     if (source.slice(3).includes(origin)) url.searchParams.set('category',origin);
+    if(params.has('q')) url.searchParams.set('q',(params.get('q') || '').slice(0,48));
     back.href=url.href+'#read-'+id;
     back.querySelector('span')!.textContent=source[2];
-  } else if (valid.includes(category)) {
-    back.search=new URLSearchParams({category}).toString();
-    back.querySelector('span')!.textContent='返回本类场景';
+  } else {
+    const query=(params.get('q') || '').slice(0,48);
+    const link=new URL(back.href);
+    if (valid.includes(category)) link.searchParams.set('category',category);
+    if (query) link.searchParams.set('q',query);
+    back.href=link.toString();
+    if (query) back.querySelector('span')!.textContent='返回查找结果';
+    else if (valid.includes(category)) back.querySelector('span')!.textContent='返回本类场景';
     aside.querySelectorAll<HTMLAnchorElement>('.related').forEach(a=>{
       const url=new URL(a.href);
-      url.searchParams.set('origin',category);
+      if(valid.includes(category)) url.searchParams.set('origin',category);
+      if(query) url.searchParams.set('q',query);
       a.href=url.href;
     });
   }
@@ -83,6 +92,9 @@ const groups = 'category' in item ? [item.category,...Object.keys(legacyGroups).
   button {font-size:15px;min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:5px;padding:0}
   .copy-result {font-size:14px;color:#3d5776}
   .related {display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:16px 0;scroll-margin-top:calc(var(--header) + 100px)}
+  .project-links h2 {font-size:clamp(20px,1.5vw,24px);margin-bottom:8px}
+  .project-links .related {padding-block:12px}
+  .project-links .related strong {font-size:clamp(16px,1.2vw,18px)}
   .related:first-child {padding-top:0}
   .related span {display:block;font-size:14px;color:#194bd2;margin-bottom:5px}
   .related strong {font-size:clamp(17px,1.4vw,21px);line-height:1.6}

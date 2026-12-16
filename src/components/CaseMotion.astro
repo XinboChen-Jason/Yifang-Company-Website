@@ -1,41 +1,67 @@
 <script>
   const bar = document.querySelector<HTMLElement>('.category-bar')!;
   const filters = [...bar.querySelectorAll('button')];
-  const records = [...document.querySelectorAll<HTMLAnchorElement>('[data-groups]')];
+  const tools = document.querySelector<HTMLElement>('.catalog-tools')!;
+  const input = tools.querySelector('input')!;
+  const empty = document.querySelector<HTMLElement>('#no-matches')!;
   const status = document.querySelector('#count')!;
-  const urlFor = (category: string) => {
-    const url = new URL(location.href);
-    url.searchParams.delete('category');
-    if (category) url.searchParams.set('category', category);
-    return url;
-  };
+  const normalize = (s: string) => s.toLowerCase().replace(/\s+/g,'');
+  const records = [...document.querySelectorAll<HTMLAnchorElement>('[data-groups]')].map(card=>({
+    card, groups: card.dataset.groups!.split(','),
+    text: normalize(card.textContent+' '+card.dataset.keywords),
+  }));
   function sync() {
-    const params = new URLSearchParams(location.search);
-    const values = params.getAll('category');
-    const match = values.length===1 ? filters.find(b=>b.dataset.filter===values[0]) : undefined;
-    const selected = match?.dataset.filter || '';
-    if (values.length && !selected) history.replaceState(null,'',urlFor(''));
+    const url=new URL(location.href);
+    const values=url.searchParams.getAll('category');
+    const match=values.length===1 ? filters.find(b=>b.dataset.filter===values[0]) : undefined;
+    const selected=match?.dataset.filter || '';
+    if(values.length && !selected) {
+      url.searchParams.delete('category');
+      history.replaceState(null,'',url);
+    }
+    const query=(url.searchParams.get('q') || '').slice(0,input.maxLength);
+    if(input.value!==query)input.value=query;
+    const terms=query.trim().split(/\s+/).map(normalize);
     for (const b of filters) {
       const active = b.dataset.filter===selected;
       b.setAttribute('aria-pressed', String(active));
       b.hidden = b.hasAttribute('data-legacy') && !active;
     }
-    let visible = 0;
-    for (const card of records) {
-      card.hidden = !!selected && !card.dataset.groups!.split(',').includes(selected);
-      card.search = selected ? new URLSearchParams({category:selected}).toString() : '';
-      if (!card.hidden) visible++;
+    const params=new URLSearchParams();
+    if(selected)params.set('category',selected);
+    if(query)params.set('q',query);
+    let visible=0;
+    for(const {card,groups,text} of records) {
+      card.hidden = (!!selected && !groups.includes(selected)) || !terms.every(term=>text.includes(term));
+      card.search=params.toString();
+      if(!card.hidden)visible++;
     }
     status.textContent = (match?.hasAttribute('data-legacy')?'旧版分类 · ':'')+(selected||'全部')+' · '+visible+' 个场景';
-    bar.hidden=false;
+    empty.hidden=visible!==0;
+    tools.hidden=bar.hidden=false;
   }
-  filters.forEach(b=>b.addEventListener('click',()=>{
-    const url=urlFor(b.dataset.filter || '');
+  function select(category:string,reset=false) {
+    const url=new URL(location.href);
+    if(reset)url.searchParams.delete('q');
+    url.searchParams.delete('category');
+    if(category)url.searchParams.set('category',category);
     url.hash='catalog';
-    if (location.href!==url.href) history.pushState(null,'',url);
+    if(location.href!==url.href)history.pushState(null,'',url);
     sync();
     document.getElementById('catalog')!.scrollIntoView({block:'start'});
-  }));
+  }
+  filters.forEach(b=>b.addEventListener('click',()=>select(b.dataset.filter || '')));
+  empty.querySelector('button')!.addEventListener('click',()=>{select('',true);input.focus({preventScroll:true})});
+  function search() {
+    const url=new URL(location.href);
+    if(input.value.trim())url.searchParams.set('q',input.value);
+    else url.searchParams.delete('q');
+    url.hash='catalog';
+    history.replaceState(null,'',url);
+    sync();
+  }
+  input.addEventListener('input',e=>{if(!(e as InputEvent).isComposing)search()});
+  input.addEventListener('compositionend',search);
   function focusCard() {
     if (!/^#item-[SP]\d{2}$/.test(location.hash)) return;
     const target=document.getElementById(location.hash.slice(1));

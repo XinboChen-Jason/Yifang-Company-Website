@@ -7,13 +7,13 @@ import CaseMotion from '../../components/CaseMotion.astro';
 import { categories, scenarios, legacyGroups } from '../../data/scenarios';
 import '../../styles/cases.css';
 ---
-<SiteLayout title="场景案例 — 易方 MODUS" description="六篇项目实录涵盖工厂排产、定制包装、连锁餐饮、玩具外贸、跨境电商和品牌创意。也可按业务问题查找十五个场景。">
+<SiteLayout title="场景案例 — 易方 MODUS" description="六篇项目实录涵盖工厂排产、定制包装、连锁餐饮、玩具外贸、跨境电商和品牌创意。也可按业务问题查找三十个场景。">
   <div class="case-library wrap" id="cases">
     <header class="library-title">
       <h1>场景案例</h1>
       <nav aria-label="案例分类">
         <a class="inline-link" href="#projects">项目案例 6 <Arrow /></a>
-        <a class="inline-link" href="#catalog">业务场景 15 <Arrow /></a>
+        <a class="inline-link" href="#catalog">业务场景 {scenarios.length} <Arrow /></a>
       </nav>
     </header>
     <section id="projects" aria-labelledby="portfolio-title">
@@ -25,12 +25,24 @@ import '../../styles/cases.css';
         <h2 id="library-title">按问题找场景</h2>
         <span role="status" aria-live="polite" id="count">全部 · {scenarios.length} 个场景</span>
       </div>
+      <div class="catalog-tools" hidden>
+        <label class="catalog-query">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+          </svg>
+          <input id="scene-query" aria-label="搜索场景、岗位或系统" type="search" maxlength="48" autocomplete="off" placeholder="搜索问题、岗位或系统，如缺料、ERP" />
+        </label>
+      </div>
       <div class="category-bar" role="group" aria-label="按类别筛选" hidden>
         {['',...categories].map(category=>
           <button type="button" data-filter={category} aria-pressed={!category}>
             {category || '全部'} <span>{scenarios.filter(s=>!category||s.category===category).length}</span>
           </button>)}
         {Object.entries(legacyGroups).map(([name,ids])=><button type="button" data-filter={name} data-legacy hidden>旧版分类 · {name} {ids.length}</button>)}
+      </div>
+      <div id="no-matches" hidden>
+        <p>当前范围内没有匹配的场景。试试其他关键词，或查看全部场景。</p>
+        <button type="button" class="inline-link">清除筛选 <Arrow /></button>
       </div>
       <ScenarioCards />
     </section>

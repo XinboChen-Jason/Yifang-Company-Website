@@ -10,8 +10,8 @@ const output=await files(root);
 const pages=new Map(await Promise.all(output.filter(p=>extname(p)==='.html').map(async path=>[relative(root,path).replaceAll('\\','/'),await readFile(path,'utf8')])));
 const home=pages.get('index.html');
 const plain=s=>s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
-test('all twenty-six pages have Chinese semantic content and unique identity',()=>{
- assert.equal(pages.size,26);
+test('all forty-one pages have Chinese semantic content and unique identity',()=>{
+ assert.equal(pages.size,41);
  for(const [path,html]of pages){assert.match(html,/<html[^>]+lang="zh-CN"/);assert.match(html,/<title[^>]*>[^<]*易方/);assert.equal((html.match(/<h1\b/g)||[]).length,1,path);for(const tag of ['header','main','footer'])assert.match(html,new RegExp('<'+tag+'\\b'));assert.match(html,/<link[^>]+rel="canonical"/);assert.ok(plain(html).length>400);assert.doesNotMatch(html,/<iframe\b|<form\b/i);}
 });
 test('six projects have distinct evidence, chapters and consultation routes',()=>{
@@ -29,6 +29,8 @@ test('six projects have distinct evidence, chapters and consultation routes',()=
    const html=pages.get('cases/projects/'+slug+'/index.html');
    assert.ok(html && home.includes('href="'+url(slug)+'"') && list.includes('href="'+url(slug)+'"'),slug);
    const text=plain(html);
+   assert.equal((html.match(/id="read-S/g)||[]).length,item.scenes.length);
+   for(const id of item.scenes)assert.ok(html.includes('id="read-'+id+'"'),slug+' '+id);
    assert.equal(kind,'record');
    for(const phrase of [title,'项目实录',...terms,'运行实录','现场取舍','前后对比','交付验收','上线前','上线后','验收记录']) {
      assert.ok(text.includes(phrase),slug+' '+phrase);
@@ -38,6 +40,8 @@ test('six projects have distinct evidence, chapters and consultation routes',()=
      assert.ok(start>=0 && html.slice(start,start+180).includes('项目实录'),slug+' '+element);
    }
    assert.equal((html.match(/class="record-figure"/g)||[]).length,1);
+   assert.equal((html.match(/class="value-chart"/g)||[]).length,2);
+   assert.equal((html.match(/class="value-line"/g)||[]).length,4);
    if(item.outcome) {
      const hero=html.match(/<a class="study-outcome" href="#results"[^>]*>([\s\S]*?)<\/a>/);
      assert.ok(hero,slug);
@@ -81,10 +85,14 @@ test('all six capability families and twenty-four services come from the PDF',()
  for(const group of contract.capabilities){assert.ok(html.includes(group.title));for(const point of group.points)assert.ok(html.includes(point),point);}
  for(const layer of ['场景与岗位应用','智能体编排与协同','模型与知识能力','数据与系统集成','基础设施与部署'])assert.ok(html.includes(layer));
 });
-test('fifteen scenarios each have four steps, four checks and a related path',()=>{
+test('thirty scenarios each have four steps, four checks and a related path',()=>{
  const list=pages.get('cases/index.html');
- assert.equal((list.match(/class="topic-link"/g)||[]).length,15);
- assert.equal(contract.scenarios.length,15);
+ assert.equal((list.match(/class="topic-link"/g)||[]).length,30);
+ assert.equal(contract.scenarios.length,30);
+ assert.equal(new Set(contract.projects.flatMap(p=>p.scenes)).size,30);
+ assert.equal(new Set(contract.scenarios.map(s=>s.slug)).size,30);
+ const abilities=new Set(),examples=new Set();
+ const points=contract.capabilities.flatMap(g=>g.points);
  for(const item of contract.scenarios){
    assert.ok(plain(list).includes(item.title));
    const html=pages.get('cases/'+item.slug+'/index.html');
@@ -93,8 +101,21 @@ test('fifteen scenarios each have four steps, four checks and a related path',()
    const article=html.match(/<article[^>]*>([\s\S]*?)<\/article>/)[1];
    assert.equal((article.match(/<li\b/g)||[]).length,4);
    assert.equal((article.match(/<dd\b/g)||[]).length,4);
-   for(const ref of ['href="#workflow"','href="#deliverables"','href="#contact"','id="read-'+item.related+'"'])assert.ok(article.includes(ref));
+   assert.equal((article.match(/name="condition"/g)||[]).length,2,item.slug);
+   assert.equal((article.match(/class="decision-row"/g)||[]).length,2,item.slug);
+   const sample=article.match(/id="example"([\s\S]+?)<\/section>/)[1];
+   assert.ok(plain(sample).includes('AI 做了什么'));
+   examples.add(plain(sample));
+   const integration=article.match(/class="integration"([\s\S]+?)<\/section>/)[1];
+   const used=points.filter(point=>plain(integration).includes(point));
+   assert.ok(used.length>=3,item.slug);
+   for(const point of used)abilities.add(point);
+   assert.match(article,/核对量举例/);
+   assert.equal((article.match(/class="work-bar"/g)||[]).length,2);
+   for(const ref of ['href="#example"','href="#impact"','href="#workflow"','href="#deliverables"','href="#contact"','id="read-'+item.related+'"'])assert.ok(article.includes(ref));
  }
+ assert.equal(abilities.size,24);
+ assert.equal(examples.size,30);
  assert.ok(!pages.has('cases/global-trade/index.html'));assert.doesNotMatch([...pages.values()].map(plain).join(' '),/提升\s*\d+%|降低\s*\d+%|客户评价|合作伙伴标志/);
 });
 test('six delivery stages and four cooperation modes are explicit',()=>{
@@ -138,7 +159,7 @@ test('only the approved contact appears in each footer and biographies remain ex
    const content=await readFile(file,'utf8');
    for(const forbidden of contract.privateIdentityHashes){
      let scanned=file===resolve(root,'about/index.html')&&approved.has(forbidden.sha256)?content.replace(team[0],''):content;
-     // Only the exact footer link on the twenty-six HTML pages may contain this number.
+     // Only the exact footer link on the forty-one HTML pages may contain this number.
      if(forbidden.sha256===digest(phone)&&contacts.has(file))scanned=scanned.replace(contacts.get(file),'');
      for(let i=0;i<=scanned.length-forbidden.length;i++){
        if(digest(scanned.slice(i,i+forbidden.length))===forbidden.sha256)assert.fail('Private identity emitted: '+relative(root,file));

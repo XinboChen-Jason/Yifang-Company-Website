@@ -1,20 +1,21 @@
 # 文案、场景与图片维护
 
-企业介绍与早期场景源于 2026 企业介绍与案例 PDF。案例库有六篇项目实录和十五个业务场景。原始材料留在产品 Git 外。当前 GitHub 仓库和 Pages 用于公开预览，CloudBase 正式站需负责人另行确认后再更新。
+企业介绍与早期场景源于 2026 企业介绍与案例 PDF。案例库有六篇项目实录和三十个业务场景。原始材料留在产品 Git 外。当前 GitHub 仓库和 Pages 用于公开预览，CloudBase 正式站需负责人另行确认后再更新。
 
 ## 内容位置
 
-- 项目案例在 `cases/#projects`，与下方十五个场景分开维护。标题、摘要、配图描述及阅读顺序在 `src/data/projects.ts`，调研、岗位分工、分环节计时和验收记录在 `src/data/studies.ts`。
-- `src/components/ProjectRecord.astro` 展示六篇项目各自的业务单据、运行记录与关键决策。修改数字时同步核对目录摘要、首屏结果、运行实录和对照表。包装项目的合计仅计算四项人工投入。连锁项目分别呈现单店处置时间线与每店盘点工时。
+- 项目案例在 `cases/#projects`，与下方三十个场景分开维护。标题、摘要、配图描述及阅读顺序在 `src/data/projects.ts`，调研、岗位分工、分环节计时和验收记录在 `src/data/studies.ts`。
+- `src/components/ProjectRecord.astro` 展示六篇项目各自的业务单据、运行记录与关键决策。`src/components/ProjectValue.astro` 展示每篇的两组指标图。修改数字时同步核对目录摘要、首屏结果、运行实录、图表与对照表。包装项目的合计仅计算四项人工投入。连锁项目分别呈现单店处置时间线与每店每周汇总门店和平台数据的工时。
 - 六幅配图存放在 `src/assets/projects/`，由 `src/components/ProjectArt.astro` 生成不同尺寸。换图后同步更新对应清单，前三篇在 `docs/project-illustrations.json`，后三篇在 `docs/case-library-art.json`。
 
 - 联系电话和版权文案在 `src/data/content.ts` 的 `site.contact`。页脚引用 `public/brand/wechat.png` 原图，不做裁切或重绘。公开前同步核对 `tests/acceptance/contract.json` 中的号码、版权、图片路径及 SHA-256，确保未公开其他联系方式。
 - 所有“联系我们”入口均指向首页页脚中的 `#contact`。变更页脚后检查手机菜单和小屏高度，确认扫码区域与拨号链接一起可见。
 - `src/data/content.ts`：公司介绍、六项能力、五层架构、交付步骤、合作模式、团队和交付纪律。
 - 外贸项目用月获客总工时除以首单及试单数。跨境电商项目按进入试销准备的候选款计，包含暂缓与否决款。品牌创意项目按每套提案计，任务书另计。更新时保留工时范围和验收样本，勿将折算产能当成交付量。
-- `src/data/scenarios.ts` 维护五组十五个场景的标题、触发事件、四步处理、例外、四组交付与验法、试点条件和咨询句。ID、原有路径及旧版分类映射保持稳定。
-- 场景目录和十五个详情页共用 `src/components/CaseArt.astro`。各场景按 `slug` 关联 `src/assets/cases/` 中的插图。替换时同步核对替代文本及 `docs/case-illustrations.json`、`docs/case-library-art.json`。构建时会生成适配首图、目录和相邻场景入口的多种尺寸。
-- 检查 `cases/#catalog` 的分类筛选、返回与刷新。详情页两个首屏链接分别指向 `#workflow` 与 `#deliverables`。交付物和验收指标按相同下标展示，更改其中一组时一起核对另一组。流程光带在手机上纵向展示，四个节点与原有步骤一一对应。
+- `src/data/scenarios.ts` 维护五组三十个场景的标题、触发事件、四步处理、例外、四组交付与验法、试点条件和咨询句。ID、原有路径及旧版分类映射保持稳定。
+- `src/data/scenarioExamples.ts` 按 ID 维护业务示例、两种条件、AI 动作、核对量和三项实施能力。场景例子的数量只作演算。引用项目数据时给出项目 ID 和 `studies.ts` 中的准确指标名，由 `ScenarioImpact.astro` 读取同一条记录。能力名称须与 `src/data/content.ts` 对应。核对项目 `related` 和场景 `related` 的往返路径。
+- 场景目录和三十个详情页共用 `src/components/CaseArt.astro`。各场景按 `slug` 关联案例、能力、首页或项目配图。替换时同步核对替代文本及 `docs/case-illustrations.json`、`docs/case-library-art.json`。构建时会生成适配首图、目录和相邻场景入口的多种尺寸。
+- 检查 `cases/#catalog` 的分类筛选、关键字、清空和返回与刷新。首屏链接指向 `#example` 和 `#impact`，另有 `#workflow` 与 `#deliverables` 两个目录入口。交付物与验法成对维护。流程光带在手机上纵向展示，四个节点与原有步骤一一对应。
 - 业务能力、合作方式与关于易方共用 `src/components/InnerHero.astro`。白底插图与深色点阵存放在 `src/assets/inner/`，替换时更新 `docs/inner-illustrations.json`。更换首图后应检查光线轨迹是否仍与插图吻合。
 - 首页文字在 `src/data/content.ts` 的 `site.hero` 和 `src/pages/index.astro`。六张插画按原稿像素提取为无损 WebP，保留投影与留白。更新时同步修改 `docs/home-illustrations.json`，检查构建产物与插画的 SHA-256 一致。五层名称来自结构化数据。更换层板插图时，在 `HomeStack.astro` 的 `plateCenters` 中按 L5 至 L1 填写各层引线在原图中的纵坐标。
 - 首页动效和手机布局见 [首页设计说明](home/DESIGN.md)。修改粒子算法后运行 `node docs/render-field.mjs`，从同一渲染器更新两张 WebP 首帧。需要 Node 24 和本地 Chrome，可用 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定浏览器路径。常规构建直接使用已提交的首帧。
@@ -32,7 +33,7 @@
 
 ## 交互与手机
 
-固定导航在首页首屏为透明底白字，滚动进入正文后转为白底深字。内页始终使用白色顶栏。手机菜单支持 Escape 和点外关闭，无脚本时直接显示链接。场景筛选由原生按钮增强，选中类别写入 URL，刷新与浏览器返回恢复状态。无脚本时目录完整显示全部十五个场景。
+固定导航在首页首屏为透明底白字，滚动进入正文后转为白底深字。内页始终使用白色顶栏。手机菜单支持 Escape 和点外关闭，无脚本时直接显示链接。场景筛选由原生按钮增强，类别和查询词写入 URL，刷新与浏览器返回恢复状态。无脚本时目录完整显示全部三十个场景。
 
 普通导航顺序为首页、业务能力、场景案例、合作方式、关于易方，右侧保留联系入口。“关于易方”进入 `about/` 独立页；所有团队入口进入 `about/#team`。更新后须核对首页摘要、合作方式页、页尾和手机菜单的对应跳转。
 

@@ -2,6 +2,7 @@
 import SiteLayout from '../../../layouts/SiteLayout.astro';
 import Arrow from '../../../components/Arrow.astro';
 import ProjectArt from '../../../components/ProjectArt.astro';
+import ProjectValue from '../../../components/ProjectValue.astro';
 import ProjectRecord from '../../../components/ProjectRecord.astro';
 import { projects, projectLabel, projectUrl, type Project } from '../../../data/projects';
 import { studies } from '../../../data/studies';
@@ -79,7 +80,7 @@ const chapters = [
     </section>
     <section id="results" class="project-data">
       <div class="wrap">
-        <h2>上线前后，时间花在哪？</h2>
+        <ProjectValue project={project} />
         <table>
           <caption>{project.industry} · {study.caption}</caption>
           <thead><tr><th scope="col">指标</th><th scope="col">上线前</th><th scope="col">上线后</th><th scope="col">统计口径</th></tr></thead>

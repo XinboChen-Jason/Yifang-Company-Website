@@ -59,8 +59,9 @@ try{
   const shot=async name=>page.screenshot({path:resolve(evidence,variant.name+'-'+name+'.png'),animations:'disabled',fullPage:true});
   await load('cases/');
   const cards=page.locator('.topic-link:visible');
-  assert.equal(await cards.count(),15);
+  assert.equal(await cards.count(),30);
   assert.equal(await page.locator('.project-tile').count(),6);
+  assert.equal(await page.locator('.project-tile .tile-body p:visible').count(),6);
   if(capture){
     await page.locator('main img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode()})));
     const firstTitle=await page.locator('.project-tile h3').first().boundingBox();
@@ -68,27 +69,34 @@ try{
     await shot('library');
   }
   if(interactive){
+    const query=page.locator('#scene-query');
+    await query.fill('工单 批次');
+    assert.ok(await cards.count()>0 && await cards.count()<30);
+    await query.fill('没有这种场景zzz');
+    assert.equal(await cards.count(),0);
+    await page.locator('#no-matches button').click();
+    assert.equal(await cards.count(),30);
     for(const category of new Set(contract.scenarios.map(s=>s.category))){
       await page.locator('[data-filter="'+category+'"]').click();
       assert.equal(new URL(page.url()).searchParams.get('category'),category);
-      assert.equal(await cards.count(),3);
+      assert.equal(await cards.count(),6);
       assert.equal(await page.locator('.category-bar [aria-pressed="true"]').count(),1);
     }
     await page.reload({waitUntil:'load'});
-    assert.equal(await cards.count(),3);
+    assert.equal(await cards.count(),6);
     await cards.first().click();
     assert.equal(await page.locator('[data-return] span').textContent(),'返回本类场景');
     await page.locator('[data-return]').click();
     await page.waitForFunction(()=>document.activeElement.id.startsWith('item-S'));
-    assert.equal(await cards.count(),3);
+    assert.equal(await cards.count(),6);
     await page.locator('[data-filter=""]').click();
-    assert.equal(await cards.count(),15);
+    assert.equal(await cards.count(),30);
     assert.equal(new URL(page.url()).searchParams.has('category'),false);
     if(capture){
-      for(const [category,count]of [['制造与工业',4],['园区与经营',3],['运营与服务',3],['invalid',15]]){
+      for(const [category,count]of [['制造与工业',4],['园区与经营',3],['运营与服务',3],['invalid',30]]){
         await page.goto(origin+contract.basePath+'cases/?category='+encodeURIComponent(category)+'#catalog');
         assert.equal(await cards.count(),count);
-        assert.equal(new URL(page.url()).searchParams.has('category'),count!==15);
+        assert.equal(new URL(page.url()).searchParams.has('category'),count!==30);
       }
     }
   } else assert.ok(await page.locator('.category-bar').isHidden());
@@ -131,6 +139,22 @@ try{
     } else {
       assert.equal(await page.locator('#workflow li').count(),4);
       assert.equal(await page.locator('#deliverables dd').count(),4);
+      const decisions=page.locator('.decision-row:visible');
+      assert.equal(await decisions.count(),interactive?1:2);
+      assert.equal(await page.locator('.connection a').count(),3);
+      if(interactive){
+        const choices=page.locator('.change input');
+        const decision=await decisions.locator('h3').textContent();
+        await choices.last().check();
+        assert.equal(await decisions.count(),1);
+        assert.notEqual(await decisions.locator('h3').textContent(),decision);
+        assert.equal(await decisions.locator('p').textContent(),await page.locator('.exception p').textContent());
+        assert.ok(await page.locator('.exception').isHidden());
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Branch overflow '+route);
+        await choices.first().check();
+        assert.ok(await page.locator('.exception').isVisible());
+        assert.equal(await decisions.locator('h3').textContent(),decision);
+      }
       seen.push(item.slug);
     }
   }

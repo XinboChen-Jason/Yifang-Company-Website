@@ -252,6 +252,111 @@
       "title": "提案知识与素材复用",
       "category": "销售与提案",
       "related": "P06"
+    },
+    {
+      "id": "S16",
+      "slug": "lot-traceability",
+      "title": "质量追溯与批次隔离",
+      "category": "制造现场",
+      "related": "P01"
+    },
+    {
+      "id": "S17",
+      "slug": "material-readiness",
+      "title": "缺料预警与替代审核",
+      "category": "制造现场",
+      "related": "P01"
+    },
+    {
+      "id": "S18",
+      "slug": "offline-reporting",
+      "title": "车间报工与离线补传",
+      "category": "制造现场",
+      "related": "S02"
+    },
+    {
+      "id": "S19",
+      "slug": "meeting-actions",
+      "title": "会议决议与跨部门督办",
+      "category": "经营管理",
+      "related": "P03"
+    },
+    {
+      "id": "S20",
+      "slug": "energy-variance",
+      "title": "能耗异常与班次复盘",
+      "category": "经营管理",
+      "related": "S18"
+    },
+    {
+      "id": "S21",
+      "slug": "master-data-migration",
+      "title": "旧系统迁移与客户主档",
+      "category": "经营管理",
+      "related": "P04"
+    },
+    {
+      "id": "S22",
+      "slug": "supplier-comparison",
+      "title": "采购询价与到货成本",
+      "category": "商品履约",
+      "related": "P02"
+    },
+    {
+      "id": "S23",
+      "slug": "stock-reservation",
+      "title": "多渠道库存与预留",
+      "category": "商品履约",
+      "related": "P05"
+    },
+    {
+      "id": "S24",
+      "slug": "trial-margin",
+      "title": "试销净贡献与补货",
+      "category": "商品履约",
+      "related": "P05"
+    },
+    {
+      "id": "S25",
+      "slug": "creative-production",
+      "title": "多渠道创意与主创审稿",
+      "category": "内容与服务",
+      "related": "P06"
+    },
+    {
+      "id": "S26",
+      "slug": "client-review",
+      "title": "客户进度页与版本确认",
+      "category": "内容与服务",
+      "related": "P06"
+    },
+    {
+      "id": "S27",
+      "slug": "knowledge-coaching",
+      "title": "岗位带教与知识纠错",
+      "category": "内容与服务",
+      "related": "P03"
+    },
+    {
+      "id": "S28",
+      "slug": "website-inquiry",
+      "title": "独立站与询样转化",
+      "category": "销售与提案",
+      "related": "P04"
+    },
+    {
+      "id": "S29",
+      "slug": "bid-review",
+      "title": "投标文件与响应核对",
+      "category": "销售与提案",
+      "related": "S15"
+    },
+    {
+      "id": "S30",
+      "slug": "proof-to-production",
+      "title": "客户签样与生产版本",
+      "category": "销售与提案",
+      "related": "P02"
     }
   ],
   "projects": [
@@ -261,11 +366,26 @@
       "title": "排产与订单协同",
       "kind": "record",
       "related": "S02",
-      "rows": 3,
+      "rows": 6,
       "terms": [
         "SO-2609-0137",
         "6 张工单",
         "1.5 天",
+        "150 分钟",
+        "10 分钟",
+        "工业制造",
+        "计划达成率"
+      ],
+      "scenes": [
+        "S02",
+        "S17",
+        "S16",
+        "S18",
+        "S01",
+        "S06",
+        "S20"
+      ],
+      "outcome": [
         "150 分钟",
         "10 分钟"
       ]
@@ -281,7 +401,20 @@
         "DS-2606-0074",
         "95 分钟",
         "20 分钟",
-        "113 分钟"
+        "113 分钟",
+        "0.27 分钟",
+        "81%",
+        "同档报价一致率"
+      ],
+      "scenes": [
+        "S12",
+        "S30",
+        "S22",
+        "S07"
+      ],
+      "outcome": [
+        "140 分钟",
+        "27 分钟"
       ]
     },
     {
@@ -290,12 +423,26 @@
       "title": "连锁经营全域协同与智能决策中枢",
       "kind": "record",
       "related": "S04",
-      "rows": 2,
+      "rows": 5,
       "terms": [
         "AL-2606-073",
         "此前七日",
         "6 月 19 日",
-        "12 分钟"
+        "12 分钟",
+        "480 小时",
+        "三端口径一致率"
+      ],
+      "scenes": [
+        "S04",
+        "S05",
+        "S19",
+        "S27",
+        "S03",
+        "S23"
+      ],
+      "outcome": [
+        "5.5 小时",
+        "0.7 小时"
       ]
     },
     {
@@ -304,7 +451,7 @@
       "title": "外贸获客转化全域协同与智能决策中枢",
       "kind": "record",
       "related": "S11",
-      "rows": 6,
+      "rows": 9,
       "terms": [
         "IQ-2609-0241",
         "SQ-2609-0052",
@@ -314,11 +461,18 @@
         "240 小时",
         "320 条历史会话",
         "120 组报价条目",
-        "68 条问数样本"
+        "68 条问数样本",
+        "意向识别准确率"
       ],
       "outcome": [
         "115 小时",
         "16 小时"
+      ],
+      "scenes": [
+        "S11",
+        "S28",
+        "S21",
+        "S29"
       ]
     },
     {
@@ -339,11 +493,21 @@
         "六件套",
         "300 件",
         "100 件",
-        "补货依据完整率"
+        "补货依据完整率",
+        "选品知识库"
       ],
       "outcome": [
         "13 小时",
         "2.5 小时"
+      ],
+      "scenes": [
+        "S13",
+        "S08",
+        "S10",
+        "S14",
+        "S23",
+        "S24",
+        "S09"
       ]
     },
     {
@@ -352,7 +516,7 @@
       "title": "品牌创意全域智能生产与知识中枢",
       "kind": "record",
       "related": "S15",
-      "rows": 6,
+      "rows": 7,
       "terms": [
         "BR-2608-0132",
         "ST-2608-0061",
@@ -362,11 +526,19 @@
         "3 个镜头和 2 张画面",
         "主创盲评",
         "69 小时",
-        "200 次"
+        "200 次",
+        "6 份提案",
+        "素材检索命中率"
       ],
       "outcome": [
         "87 小时",
         "18 小时"
+      ],
+      "scenes": [
+        "S15",
+        "S25",
+        "S26",
+        "S08"
       ]
     }
   ]
