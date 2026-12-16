@@ -4,15 +4,16 @@ import ProjectArt from './ProjectArt.astro';
 import Arrow from './Arrow.astro';
 interface Props { home?:boolean }
 const { home=false } = Astro.props;
+const featured = new Set(['P01', 'P02', 'P03']);
 const base=import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <div class="project-shelf">
   <div class="project-grid">
-    {projects.filter(p=>!home || p.kind==='record').map(project =>
+    {projects.filter(p=>!home || featured.has(p.id)).map(project =>
       <a class="project-tile" id={'item-'+project.id} href={projectUrl(project)}>
         <div class="tile-art"><ProjectArt project={project} /></div>
         <div class="tile-body">
-          <span class="tile-line">{projectLabel(project)}<i></i>{project.industry}</span>
+          <span class="tile-line">{projectLabel}<i></i>{project.industry}</span>
           <h3>{project.headline.map(line=><span>{line}</span>)}</h3>
           <p>{project.teaser}</p>
         </div>
@@ -21,8 +22,8 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/, '/');
   </div>
   {home && <>
     <div class="more-projects">
-      <span>项目方案示例</span>
-      {projects.filter(p=>p.kind==='solution').map(p=><a href={projectUrl(p)}>{p.industry}<Arrow /></a>)}
+      <span>更多项目实录</span>
+      {projects.filter(p=>!featured.has(p.id)).map(p=><a href={projectUrl(p)}>{p.industry}<Arrow /></a>)}
     </div>
     <div class="shelf-links">
       <a class="inline-link" href={base+'cases/#projects'}>看全部 6 个项目 <Arrow /></a>

@@ -1,17 +1,17 @@
 # 文案、场景与图片维护
 
-企业介绍与早期场景源于 2026 企业介绍与案例 PDF。案例库有三篇项目实录、三篇项目方案示例和十五个业务场景。原始材料留在产品 Git 外。当前 GitHub 仓库和 Pages 用于公开预览，CloudBase 正式站需负责人另行确认后再更新。
+企业介绍与早期场景源于 2026 企业介绍与案例 PDF。案例库有六篇项目实录和十五个业务场景。原始材料留在产品 Git 外。当前 GitHub 仓库和 Pages 用于公开预览，CloudBase 正式站需负责人另行确认后再更新。
 
 ## 内容位置
 
 - 项目案例在 `cases/#projects`，与下方十五个场景分开维护。标题、摘要、配图描述及阅读顺序在 `src/data/projects.ts`，调研、岗位分工、分环节计时和验收记录在 `src/data/studies.ts`。
-- `src/components/ProjectRecord.astro` 展示物料核对、人工耗时和门店告警。修改数字时同步核对目录摘要、首屏结果、运行实录和对照表。包装项目的合计仅计算四项人工投入。连锁项目分别呈现单店处置时间线与每店盘点工时。
-- 三幅配图存放在 `src/assets/projects/`，由 `src/components/ProjectArt.astro` 生成不同尺寸。替换后同步更新 `docs/project-illustrations.json`。
+- `src/components/ProjectRecord.astro` 展示六篇项目各自的业务单据、运行记录与关键决策。修改数字时同步核对目录摘要、首屏结果、运行实录和对照表。包装项目的合计仅计算四项人工投入。连锁项目分别呈现单店处置时间线与每店盘点工时。
+- 六幅配图存放在 `src/assets/projects/`，由 `src/components/ProjectArt.astro` 生成不同尺寸。换图后同步更新对应清单，前三篇在 `docs/project-illustrations.json`，后三篇在 `docs/case-library-art.json`。
 
 - 联系电话和版权文案在 `src/data/content.ts` 的 `site.contact`。页脚引用 `public/brand/wechat.png` 原图，不做裁切或重绘。公开前同步核对 `tests/acceptance/contract.json` 中的号码、版权、图片路径及 SHA-256，确保未公开其他联系方式。
 - 所有“联系我们”入口均指向首页页脚中的 `#contact`。变更页脚后检查手机菜单和小屏高度，确认扫码区域与拨号链接一起可见。
 - `src/data/content.ts`：公司介绍、六项能力、五层架构、交付步骤、合作模式、团队和交付纪律。
-- `src/data/solutions.ts` 维护后三篇的修订对照、岗位、测算与交付检查。效率测算以单份、单款或单套为单位，人工基线减协作用时再乘月业务量。分钟换算为小时。数字按测算条件展示，不能替换为无记录的实绩。
+- 外贸项目用月获客总工时除以首单及试单数。跨境电商项目按进入试销准备的候选款计，包含暂缓与否决款。品牌创意项目按每套提案计，任务书另计。更新时保留工时范围和验收样本，勿将折算产能当成交付量。
 - `src/data/scenarios.ts` 维护五组十五个场景的标题、触发事件、四步处理、例外、四组交付与验法、试点条件和咨询句。ID、原有路径及旧版分类映射保持稳定。
 - 场景目录和十五个详情页共用 `src/components/CaseArt.astro`。各场景按 `slug` 关联 `src/assets/cases/` 中的插图。替换时同步核对替代文本及 `docs/case-illustrations.json`、`docs/case-library-art.json`。构建时会生成适配首图、目录和相邻场景入口的多种尺寸。
 - 检查 `cases/#catalog` 的分类筛选、返回与刷新。详情页两个首屏链接分别指向 `#workflow` 与 `#deliverables`。交付物和验收指标按相同下标展示，更改其中一组时一起核对另一组。流程光带在手机上纵向展示，四个节点与原有步骤一一对应。

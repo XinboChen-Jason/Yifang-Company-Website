@@ -25,7 +25,7 @@ const groups = 'category' in item ? [item.category,...Object.keys(legacyGroups).
   </div>
   <nav aria-label="相关案例">
     {related.map(v=><a class="related" id={'read-'+v.id} href={path(v)+'?from='+item.id}>
-      <div><span>{'kind' in v?projectLabel(v):v.title}</span>
+      <div><span>{'kind' in v?projectLabel:v.title}</span>
       <strong>{'kind' in v?v.headline.join(''):v.question}</strong></div>
       <Arrow />
     </a>)}

@@ -19,17 +19,30 @@ test('six projects have distinct evidence, chapters and consultation routes',()=
  assert.ok(list.indexOf('id="projects"')>=0 && list.indexOf('id="projects"')<list.indexOf('id="catalog"'));
  assert.equal((list.match(/class="project-tile"/g)||[]).length,6);
  const url=slug=>contract.basePath+'cases/projects/'+slug+'/';
+ assert.equal((list.match(/class="tile-line"[^>]*>项目实录/g)||[]).length,6);
+ for(const [path,page] of pages) {
+   assert.doesNotMatch(page,/项目方案示例|测算条件|效率测算|试点交付|data-hours=|外贸询盘、分批报价与跟单|跨境电商从选品到补货|品牌策划与广告创意协作/,path);
+ }
  const { projects }=contract;
  for(const [i,item] of projects.entries()){
    const {slug,kind,title,terms,id,related,rows}=item;
    const html=pages.get('cases/projects/'+slug+'/index.html');
    assert.ok(html && home.includes('href="'+url(slug)+'"') && list.includes('href="'+url(slug)+'"'),slug);
    const text=plain(html);
-   const type=kind==='record'?'项目实录':'项目方案示例';
-   for(const phrase of [title,type,...terms,...(kind==='record'?['运行实录','前后对比','交付验收','验收记录']:['流程示例','效率测算','测算条件','试点交付','系统协同'])]) assert.ok(text.includes(phrase),slug+' '+phrase);
-   if(kind==='solution'){
-     for(const element of ['<title>','name="description"','property="og:description"'])assert.ok(html.slice(html.indexOf(element),html.indexOf(element)+180).includes(type));
-     assert.doesNotMatch(text,/上线前|上线后|实际节省|方案推演|已验收/);
+   assert.equal(kind,'record');
+   for(const phrase of [title,'项目实录',...terms,'运行实录','现场取舍','前后对比','交付验收','上线前','上线后','验收记录']) {
+     assert.ok(text.includes(phrase),slug+' '+phrase);
+   }
+   for(const element of ['<title>','name="description"','property="og:description"']) {
+     const start=html.indexOf(element);
+     assert.ok(start>=0 && html.slice(start,start+180).includes('项目实录'),slug+' '+element);
+   }
+   assert.equal((html.match(/class="record-figure"/g)||[]).length,1);
+   if(item.outcome) {
+     const hero=html.match(/<a class="study-outcome" href="#results"[^>]*>([\s\S]*?)<\/a>/);
+     assert.ok(hero,slug);
+     const [before,after]=item.outcome;
+     assert.ok(plain(hero[1]).includes(before+' '+after),slug);
    }
    let last=0;
    for(const anchor of ['record','field','results','handover']){

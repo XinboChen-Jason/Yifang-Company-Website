@@ -112,15 +112,11 @@ try{
         label.getBoundingClientRect().height<=parseFloat(getComputedStyle(label).lineHeight)+1)));
       assert.ok(await page.locator('.time-bar').evaluateAll(bars=>bars.length===8&&bars.every(bar=>bar.scrollWidth<=bar.clientWidth+1)));
       }
-      if(item.hours){
-        const select=page.locator('.volume select');
-        assert.equal(await select.isVisible(),interactive);
-        assert.equal(await page.locator('[data-hours]').textContent(),String(item.hours[1]));
-        if(interactive)for(const index of [0,2]){
-          await select.selectOption({index});
-          assert.equal(await page.locator('[data-hours]').textContent(),String(item.hours[index]));
-        }
-      }
+      assert.deepEqual(await page.locator('.study-contents a').allTextContents(),['运行实录','现场取舍','前后对比','交付验收']);
+      assert.equal(await page.locator('#handover dd').count(),3);
+      assert.ok(await page.locator('#record .record-figure').isVisible());
+      assert.ok(await page.locator('.record-figure, .study-contents .wrap, .study-outcome strong').evaluateAll(blocks=>
+        blocks.every(el=>el.scrollWidth<=el.clientWidth+1)), 'Project overflow '+route);
       if (capture||fallback) {
       const example=page.locator('.project-role details').first();
       const text=example.locator('.details-panel');
