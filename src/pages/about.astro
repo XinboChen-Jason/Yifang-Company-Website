@@ -7,7 +7,7 @@ import current from '../assets/inner/modus-current.webp';
 import {site} from '../data/content';
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 ---
-<SiteLayout title="关于易方与核心团队 — 易方 MODUS" description="了解易方 Modus 的企业定位、方法理念与核心团队。连接业务咨询、软件、AI 与硬件工程，交付可运行、可验收、可演进的系统。">
+<SiteLayout title="关于易方|深圳市易方化科技有限公司" description="了解深圳市易方化科技有限公司的核心团队和交付方法。易方结合企业AI、软件开发与硬件工程经验，协助企业把业务流程建成能运行、能交接的系统。" keywords={[site.brand,site.company,'深圳软件开发','企业AI']}>
   <InnerHero page="about" primary={['#team','认识核心团队']} secondary={[`${base}capabilities/`,'了解业务能力']}>
     <Fragment slot="heading">不止工具，<br />从业务到系统。</Fragment>
     {site.about}
@@ -18,7 +18,7 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
       <div class="way-lead">
         <div>
           <h2 id="company-method-title">一套方法，<br />贯穿复杂问题。</h2>
-          <p class="micro">ABOUT MODUS / OUR WAY</p>
+          <p class="micro">易方的方法</p>
           <p class="section-intro">{site.philosophy}</p>
           <p class="way-chain">业务咨询 × 产品体验 × 定制软件<br />AI 智能体 × 工程交付</p>
           <p>一体化，不拆给多家供应商。</p>
@@ -29,7 +29,7 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
         {site.commitments.map(item=>(
           <article>
             <h3>{item.title}</h3>
-            <p class="micro">COMMITMENT</p>
+            <p class="micro">交付承诺</p>
             <p>{item.description}</p>
           </article>
         ))}
@@ -41,7 +41,7 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
   <section id="team" class="wrap chapter split-read" data-track aria-labelledby="team-title">
     <div class="reading-head">
       <h2 id="team-title">{site.team.heading.map(line=><span>{line}</span>)}</h2>
-      <p class="micro">CORE TEAM</p>
+      <p class="micro">核心团队</p>
       <p class="section-intro">{site.team.intro}</p>
     </div>
     <div class="profiles">
@@ -49,7 +49,7 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
         <article class="team-member" data-stage>
           <header>
             <h3>{member.name}</h3>
-            <p class="micro">{member.english}</p>
+            <p class="micro">{member.focus}</p>
           </header>
           <p class="member-role">{member.position} / {member.role}</p>
           <div class="member-biography">{member.biography.map(paragraph=><p>{paragraph}</p>)}</div>

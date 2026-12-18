@@ -15,15 +15,15 @@ import '../styles/home.css';
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 const services = [
   {
-    label: '01 / ENTERPRISE AI', title: '企业 AI 与智能体',
-    text: '从企业知识库到岗位智能体，让 AI 进入真实业务流程。',
+    label: '01 / 企业AI落地', title: '企业 AI 与智能体',
+    text: '让企业智能体查知识库、核对订单、起草报价，关键一步由业务员确认。',
     points: ['企业知识库与智能检索','智能体编排与协同','人工复核与权限边界'],
     link: 'capability-matrix', action: '了解业务能力', art: orbits
   },
   {
-    label: '02 / CONNECTED SYSTEMS', title: '定制软件与数据集成',
-    text: '连接流程、软件与数据，接入企业已有系统。',
-    points: ['业务管理与协作系统','ERP · CRM · OA · MES 连接','工程交付与持续演进'],
+    label: '02 / 业务系统开发', title: '定制软件与数据集成',
+    text: '按企业现有流程定制开发，接通销售、库存和生产，订单只需录入一次。',
+    points: ['业务管理与协作系统','对接客户管理、办公与生产系统','工程交付与持续演进'],
     link: 'stack', action: '了解一体化架构', art: bridge
   }
 ];
@@ -77,6 +77,6 @@ const services = [
     <DeliverySteps />
     <a class="button button-dark" href={`${base}approach/`}>了解合作方式 <Arrow /></a>
   </section>
-  <section id="about" class="about-section about-summary surface" aria-labelledby="about-title"><div class="wrap"><div class="about-intro"><div><h2 id="about-title">不止工具，<br />从业务到系统。</h2><p class="section-label">ABOUT MODUS</p></div><div><p>{site.about}</p><p class="about-position">业务咨询 × 产品体验 × 定制软件 × AI 智能体 × 工程交付<br />一体化，不拆给多家供应商。</p><div class="about-links"><a class="inline-link" href={`${base}about/`}>了解易方 <Arrow /></a><a class="inline-link" href={`${base}about/#team`}>认识核心团队 <Arrow /></a></div></div></div></div></section>
+  <section id="about" class="about-section about-summary surface" aria-labelledby="about-title"><div class="wrap"><div class="about-intro"><div><h2 id="about-title">不止工具，<br />从业务到系统。</h2><p class="section-label">关于易方</p></div><div><p>{site.about}</p><p class="about-position">业务咨询 × 产品体验 × 定制软件 × AI 智能体 × 工程交付<br />一体化，不拆给多家供应商。</p><div class="about-links"><a class="inline-link" href={`${base}about/`}>了解易方 <Arrow /></a><a class="inline-link" href={`${base}about/#team`}>认识核心团队 <Arrow /></a></div></div></div></div></section>
   <HomeBehavior />
 </SiteLayout>

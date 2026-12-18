@@ -4,11 +4,55 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteBehavior from '../components/SiteBehavior.astro';
 import '../styles/theme.css';
-interface Props {title?:string;description?:string;}
-const {title=site.title,description=site.description}=Astro.props;
+interface Props {title?:string;description?:string;keywords?:readonly string[];}
+const {title=site.title,description=site.description,keywords=site.keywords}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 const isHome = Astro.url.pathname === base;
 const route = Astro.url.pathname.slice(base.length);
 const isInner = ['capabilities/','approach/','about/'].includes(route) || route.startsWith('cases/');
+const home = new URL(base, Astro.site);
+const canonical = new URL(Astro.url.pathname, home);
+const identity = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.brand,
+  url: home.href,
+  description: site.description,
+  publisher: {
+    '@type': 'Organization',
+    name: site.company,
+    alternateName: site.brand,
+    url: home.href,
+    logo: new URL('brand/yifang.svg', home).href,
+  },
+};
 ---
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="description" content={description} /><meta name="theme-color" content={isHome ? "#04070e" : "#FFFFFF"} /><title>{title}</title><link rel="icon" type="image/svg+xml" href={`${base}brand/mark-small.svg`} /><link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)} /><meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" /></head><body class:list={{"home-page":isHome}}><a class="skip-link" href="#main">跳至主要内容</a><SiteHeader /><main class:list={{"inner-page":isInner}} id="main" tabindex="-1"><slot /></main><SiteFooter /><SiteBehavior /></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords.join(',')} />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content={isHome ? "#04070e" : "#FFFFFF"} />
+    <link rel="icon" type="image/svg+xml" href={base+'brand/yifang-mark.svg'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" type="application/xml" href={new URL('sitemap.xml', home)} />
+    <meta property="og:site_name" content={site.brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    {isHome && <script type="application/ld+json" is:inline set:html={JSON.stringify(identity).replace(/</g,'\\u003c')} />}
+  </head>
+  <body class:list={{"home-page":isHome}}>
+    <a class="skip-link" href="#main">跳至主要内容</a>
+    <SiteHeader />
+    <main class:list={{"inner-page":isInner}} id="main" tabindex="-1"><slot /></main>
+    <SiteFooter />
+    <SiteBehavior />
+  </body>
+</html>

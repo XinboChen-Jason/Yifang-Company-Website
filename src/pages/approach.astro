@@ -11,12 +11,12 @@ import orbit from '../assets/inner/modus-orbit.webp';
 const art = [seed,clusters,platform,orbit];
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 const phases = [
-  ['定义','DISCOVER','把模糊诉求转成可核验的场景定义与验收指标。'],
-  ['构建','BUILD','原型、系统、智能体与连接器同步推进，评测与异常兜底随代码一起交付。'],
-  ['运行','RUN','灰度上线、对照验证、监控迭代，最终把运行能力交回客户团队。']
+  ['定义','选场景','把模糊诉求转成可核验的场景定义与验收指标。'],
+  ['构建','做系统','原型、系统、智能体与连接器同步推进，评测与异常兜底随代码一起交付。'],
+  ['运行','验效果','灰度上线、对照验证、监控迭代，最终把运行能力交回客户团队。']
 ];
 ---
-<SiteLayout title="合作方式与交付流程 — 易方 MODUS" description="从业务诊断、场景定义到建设、上线与运营，六步闭环。按企业阶段选择场景试点、场景包、企业专属系统或长期陪跑。">
+<SiteLayout title="企业AI落地流程与合作方式|易方" description="企业AI落地从哪里开始？易方与业务团队一起选场景、定指标、做原型，接入现有系统后对照验证。了解试点、系统定制开发和上线后的运维交接。" keywords={['企业AI落地','智能体试点','系统定制开发','项目验收']}>
   <InnerHero page="approach" primary={['#process','六步交付流程']} secondary={['#engagement','合作模式']}>
     <Fragment slot="heading">从业务现场，<br />到生产运行。</Fragment>
     不先给方案，先给判断。<br />每一步都有交付物与阶段关口。
@@ -26,9 +26,9 @@ const phases = [
     <div class="process-intro">
       <h2 id="process-title">六步交付流程</h2>
       <div class="phases">
-        {phases.map(([title,english,description],i)=>(
+        {phases.map(([title,label,description],i)=>(
           <a href={`#phase-${2*i+1}`} data-phase={i}>
-            <strong>{title} <span class="micro">{english}</span><Arrow /></strong>
+            <strong>{title} <span class="micro">{label}</span><Arrow /></strong>
             <span>{description}</span>
           </a>
         ))}
@@ -41,7 +41,7 @@ const phases = [
           <p>{step.description}</p>
           <dl>
             <div><dt>交付物</dt><dd>{step.output}</dd></div>
-            <div><dt>G{i+1} 关口</dt><dd>{step.gate}</dd></div>
+            <div><dt>关口 0{i+1}</dt><dd>{step.gate}</dd></div>
           </dl>
         </li>
       ))}
@@ -65,7 +65,7 @@ const phases = [
           <article>
             <img src={art[i].src} width="540" height="408" alt="" loading="lazy" decoding="async" />
             <h3>{item.title}</h3>
-            <p class="micro">{item.english}</p>
+            <p class="micro">{item.label}</p>
             <p class="mode-fit">适用：{item.fit}</p>
             <ul>{item.points.map(point=><li>{point}</li>)}</ul>
           </article>
@@ -81,7 +81,7 @@ const phases = [
   <section id="discipline" class="wrap chapter split-read" aria-labelledby="discipline-title">
     <div class="reading-head">
       <h2 id="discipline-title">专业，体现在<br />可被检验的细节里。</h2>
-      <p class="micro">TRUST &amp; DELIVERY</p>
+      <p class="micro">交付纪律</p>
       <p class="section-intro">不夸大、不编造、不制造依赖。全流程可追溯，做经得起检验的数字化伙伴。</p>
       <a class="inline-link" href={`${base}about/#team`}>了解核心团队 <Arrow /></a>
     </div>

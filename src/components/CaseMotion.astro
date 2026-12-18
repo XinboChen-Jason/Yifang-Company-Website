@@ -21,7 +21,9 @@
     }
     const query=(url.searchParams.get('q') || '').slice(0,input.maxLength);
     if(input.value!==query)input.value=query;
-    const terms=query.trim().split(/\s+/).map(normalize);
+    // Keep bookmarked searches useful after translating system names.
+    const aliases: Record<string,string> = {erp:'企业资源管理',crm:'客户管理',oa:'办公',mes:'生产执行',web:'网页',pdf:'文档'};
+    const terms=query.trim().split(/\s+/).map(normalize).map(t=>Object.hasOwn(aliases,t)?aliases[t]:t);
     for (const b of filters) {
       const active = b.dataset.filter===selected;
       b.setAttribute('aria-pressed', String(active));

@@ -26,7 +26,7 @@ const chapters = [
   ['results', '前后对比'], ['handover', '交付验收'],
 ];
 ---
-<SiteLayout title={project.title+' — '+projectLabel+' — 易方 MODUS'} description={projectLabel+' · '+project.description}>
+<SiteLayout title={project.searchTopic+'|'+projectLabel+'|易方'} description={project.industry+projectLabel+'。'+project.description} keywords={[project.industry,project.searchTopic,'企业AI落地']}>
   <article class="study">
     <nav class="project-crumb wrap" aria-label="面包屑">
       <a data-return href={library}><Arrow direction="left" /> <span>返回项目案例</span></a>

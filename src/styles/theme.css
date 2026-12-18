@@ -737,6 +737,7 @@ main:focus,section:focus {
   grid-template-columns:1.15fr .65fr 1fr;
   gap:80px
 }
+.footer-brand .brand img { filter: brightness(0) invert(1) }
 .footer-brand .brand {
   width:205px
 }
@@ -746,8 +747,9 @@ main:focus,section:focus {
   margin-top:20px
 }
 .footer-slogan {
-  font:12px/1.8 Inter,sans-serif;
-  letter-spacing:.13em;
+  font-size:15px;
+  line-height:1.8;
+  letter-spacing:.02em;
   margin-top:10px
 }
 .footer-grid h3 {
@@ -771,6 +773,9 @@ main:focus,section:focus {
   color:#9ba5b3
 }
 .footer-contact {
+  display:flex;
+  align-items:center;
+  flex-direction:column;
   width:fit-content;
   text-align:center;
   justify-self:center
@@ -787,21 +792,23 @@ main:focus,section:focus {
 @media (min-resolution:3dppx) {
   .footer-qr { padding:14px }
 }
-.footer-phone {
+.footer-phone,.footer-email {
   display:inline-flex;
   align-items:center;
   min-height:44px;
-  margin-top:6px;
   white-space:nowrap;
   font-size:15px;
   color:#dde2e9
 }
+.footer-phone { margin-top:6px }
+.footer-email { gap:.3em }
+.footer-email span { font:500 1em/1.5 Inter,sans-serif; color:white }
 .footer-phone span {
   font:500 17px/1.5 Inter,sans-serif;
   color:white;
   font-variant-numeric:tabular-nums
 }
-.footer-phone:is(:hover,:focus-visible) span { color:#99b6ff }
+:is(.footer-phone,.footer-email):is(:hover,:focus-visible) span { color:#99b6ff }
 .footer-bottom {
   display:grid;
   grid-template-columns:1fr auto 1fr;
@@ -1280,7 +1287,7 @@ details[open] .plus-icon::after {
     width:170px
   }
   .footer-slogan {
-    font-size:9px
+    font-size:13px
   }
   .footer-grid h3 {
     font-size:14px
@@ -1289,7 +1296,7 @@ details[open] .plus-icon::after {
     font-size:13px
   }
   .footer-positioning { font-size:12px }
-  .footer-phone { font-size:14px }
+  .footer-phone,.footer-email { font-size:14px }
   .footer-phone span { font-size:16px }
   .ownership-note {
     gap:30px
@@ -1664,7 +1671,7 @@ details[open] .plus-icon::after {
     margin-top:16px
   }
   .footer-slogan {
-    font-size:10px
+    font-size:14px
   }
   .footer-grid h3 {
     font-size:14px;
@@ -1675,7 +1682,7 @@ details[open] .plus-icon::after {
     line-height:2.5
   }
   .footer-positioning { margin-top:16px }
-  .footer-phone { font-size:13px }
+  .footer-phone,.footer-email { font-size:13px }
   .footer-phone span { font-size:15px }
   .footer-bottom {
     grid-template-columns:1fr;

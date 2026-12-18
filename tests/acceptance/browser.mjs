@@ -49,6 +49,11 @@ try{
    const bar=await page.locator('.site-header-shell').boundingBox();
    const firstTitle=await page.locator('#commitments h2').first().boundingBox();
    assert.ok(firstTitle.y>=bar.y+bar.height+16 && firstTitle.y<bar.height+110,'First heading below the fixed navigation');
+   const email=page.locator('#contact .footer-email');
+   assert.equal(await email.getAttribute('href'),'mailto:'+contract.contact.email);
+   assert.equal(await email.locator('span').textContent(),contract.contact.email);
+   const box=await email.boundingBox(),phoneBox=await page.locator('#contact .footer-phone').boundingBox();
+   assert.ok(box.width>0 && box.height>=44 && box.x>=0 && box.x+box.width<=variant.width && box.y>=phoneBox.y+phoneBox.height-1,'Contact links fit separately');
    assert.equal(await page.locator('#cases .project-tile').count(),3);
    assert.equal(await page.locator('#cases .more-projects a').count(),3);
    if (variant.width<768) assert.ok(await page.locator('.project-grid').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
@@ -70,6 +75,13 @@ try{
   }
   if(interactive){
     const query=page.locator('#scene-query');
+    for (const [term,alias] of [['企业资源管理','ERP'],['客户管理','CRM']]) {
+      await query.fill(term);
+      const ids=await cards.evaluateAll(nodes=>nodes.map(n=>n.id));
+      assert.ok(ids.length>0 && ids.length<30,term);
+      await query.fill(alias);
+      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.id)),ids,alias);
+    }
     await query.fill('工单 批次');
     assert.ok(await cards.count()>0 && await cards.count()<30);
     await query.fill('没有这种场景zzz');
@@ -84,7 +96,14 @@ try{
     }
     await page.reload({waitUntil:'load'});
     assert.equal(await cards.count(),6);
+    const categoryURL=new URL(page.url());
+    const detailURL=await cards.first().evaluate(card=>card.href);
     await cards.first().click();
+    // The deferred navigation script restores the filter before DOMContentLoaded.
+    await page.waitForURL(detailURL,{waitUntil:'domcontentloaded'});
+    const returnURL=new URL(await page.locator('[data-return]').evaluate(link=>link.href));
+    assert.equal(returnURL.pathname,categoryURL.pathname);
+    assert.equal(returnURL.searchParams.get('category'),categoryURL.searchParams.get('category'));
     assert.equal(await page.locator('[data-return] span').textContent(),'返回本类场景');
     await page.locator('[data-return]').click();
     await page.waitForFunction(()=>document.activeElement.id.startsWith('item-S'));

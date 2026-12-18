@@ -126,7 +126,9 @@ test('six delivery stages and four cooperation modes are explicit',()=>{
 test('only the approved contact appears in each footer and biographies remain exclusive to About',async()=>{
  const about=pages.get('about/index.html'),team=about.match(/<section\b[^>]*id="team"[^>]*>([\s\S]*?)<\/section>/);assert.ok(team);assert.doesNotMatch(home,/id="team"|class="team-member"/);const approved=new Set(contract.team.map(m=>createHash('sha256').update(m.name).digest('hex')));
  for(const member of contract.team)for(const value of [member.name,member.position,member.role])assert.ok(plain(team[1]).includes(value));
- const {phone,qr,qrSha256,copyright}=contract.contact;
+ const {phone,email,qr,qrSha256,copyright}=contract.contact;
+ assert.equal(email,'contact@modus-co.com');
+ const emailLink='<a class="footer-email" href="mailto:'+email+'">邮箱: <span>'+email+'</span></a>';
  const digest=value=>createHash('sha256').update(value).digest('hex');
  const qrBytes=await readFile(resolve(root,qr));
  assert.equal(digest(qrBytes),qrSha256,'The public WeChat image must match the approved PNG');
@@ -143,11 +145,14 @@ test('only the approved contact appears in each footer and biographies remain ex
    assert.ok(link&&card.indexOf(link)>card.indexOf(image),path);
    assert.equal(html.split(link).length,2,path);
    assert.equal(html.split(contract.basePath+qr).length,2,path);
-   const other=html.replace(link,'').replace(image,'');
+   assert.ok(card.indexOf(emailLink)>card.indexOf(link),path);
+   assert.equal(html.split(emailLink).length,2,path);
+   const other=html.replace(link,'').replace(image,'').replace(emailLink,'');
+   assert.doesNotMatch(other,/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,path);
    assert.doesNotMatch(other,/(?:mailto:|tel:|微信二维码|(?<!\d)1[3-9]\d{9}(?!\d))/i,path);
    const bottom=footer.match(/<div class="footer-bottom">([\s\S]*?)<\/div>/)?.[1];
    assert.ok(bottom,path);
-   assert.deepEqual([...bottom.matchAll(/<p\b[^>]*>(.*?)<\/p>/g)].map(m=>plain(m[1])),['易方 MODUS',copyright],path);
+   assert.deepEqual([...bottom.matchAll(/<p\b[^>]*>(.*?)<\/p>/g)].map(m=>plain(m[1])),[contract.brand,copyright],path);
    if(path!=='about/index.html'){
      assert.doesNotMatch(plain(html),/创始人/);
      for(const member of contract.team)assert.ok(!plain(html).includes(member.name),path);
@@ -173,7 +178,7 @@ test('no obsolete contact or image-generation notices reach the website',()=>{
  }
 });
 test('company and team entry points resolve to the dedicated About page',()=>{
- const about=pages.get('about/index.html');for(const text of ['面向企业的数字化与 AI 交付服务商','MODUS，拉丁语中的','认识核心团队'])assert.ok(plain(about).includes(text),text);assert.equal((about.match(/COMMITMENT/g)||[]).length,3);
+ const about=pages.get('about/index.html');for(const text of ['面向企业的数字化与 AI 交付服务商','一套可复用的方法','认识核心团队'])assert.ok(plain(about).includes(text),text);assert.equal((about.match(/交付承诺/g)||[]).length,3);
  assert.match(home,/href="[^"]*\/about\/">了解易方/);assert.match(home,/href="[^"]*\/about\/#team">认识核心团队/);assert.match(pages.get('approach/index.html'),/href="[^"]*\/about\/#team">了解核心团队/);
  for(const [route,html]of pages)assert.doesNotMatch(html,/href="\/Yifang-Company-Website\/#team"/,route);
 });
@@ -183,4 +188,58 @@ test('every local link and anchor resolves inside the static project subpath',as
 });
 test('build output has no original PDFs, raw materials or private execution records',()=>{
  for(const file of output){const path=relative(root,file).replaceAll('\\','/');assert.doesNotMatch(path,/(?:^|\/)(?:private|inbox|materials|runs|\.runtime|node_modules|\.git)(?:\/|$)/i);assert.doesNotMatch(path,/\.(?:zip|pdf|docx|pptx|xlsx|pem|key)$/i);assert.doesNotMatch(path,/二维码|名片|创始人|探索过程/);}
+});
+
+const publicBase=new URL(contract.basePath,'https://xinbochen-jason.github.io');
+const mapURL=new URL('sitemap.xml',publicBase).href;
+const meta=(html,key)=>html.match(new RegExp('<meta (?:name|property)="'+key+'" content="([^"]+)"'))?.[1];
+test('Chinese search and share copy stays specific to each canonical page', async()=>{
+  const targets=['AI','智能体','企业AI','企业AI落地','企业智能体','系统开发','软件开发','定制开发'];
+  assert.equal(contract.homeTitle,'易方|企业AI与智能体');
+  assert.ok(home.includes('<title>'+contract.homeTitle+'</title>'));
+  assert.deepEqual(meta(home,'keywords').split(','),targets);
+  const body=plain(home.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1]);
+  for(const word of targets) assert.ok(body.includes(word),'Missing home content: '+word);
+  const descriptions=new Set();
+  const checkCopy=(value,route)=>{
+    const latin=value.replace(/&#(?:x[\da-f]+|\d+);|&(?:amp|lt|gt|quot|apos|nbsp);/gi,' ').match(/[a-z]+/gi)||[];
+    assert.deepEqual(latin.filter(s=>s!=='AI'),[],route);
+  };
+  for(const [route,html] of pages){
+    const expected=new URL(route.replace(/index\.html$/,''),publicBase).href;
+    const desc=meta(html,'description');
+    const title=html.match(/<title>([^<]+)<\/title>/)[1];
+    assert.ok(desc && meta(html,'keywords'),route);
+    assert.ok(!descriptions.has(desc),route);descriptions.add(desc);
+    assert.equal(meta(html,'og:site_name'),contract.brand,route);
+    assert.equal(meta(html,'og:title'),title,route);
+    assert.equal(meta(html,'og:description'),desc,route);
+    assert.equal(meta(html,'og:url'),expected,route);
+    assert.equal(meta(html,'robots'),'index,follow',route);
+    assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[expected],route);
+    assert.ok(html.includes('rel="sitemap" type="application/xml" href="'+mapURL+'"'),route);
+    checkCopy(plain(html).replace(contract.contact.email,''),route);
+    checkCopy([desc,meta(html,'keywords'),meta(html,'og:site_name')].join(' '),route);
+    for(const [,value] of html.matchAll(/\b(?:alt|aria-label|placeholder|title|data-keywords)="([^"]+)"/g)) checkCopy(value,route);
+  }
+  const identity=JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  assert.equal(identity.name,contract.brand);
+  assert.equal(identity.url,publicBase.href);
+  assert.equal(identity.description,meta(home,'description'));
+  assert.equal(identity.publisher.name,'深圳市易方化科技有限公司');
+  for(const file of ['yifang.svg','yifang-mark.svg']){
+    const svg=await readFile(resolve(root,'brand',file),'utf8');
+    checkCopy(plain(svg),file);
+    assert.match(svg,/aria-label="易方"/);
+  }
+});
+test('crawler rules and XML cover exactly the public HTML routes',async()=>{
+  const robots=await readFile(resolve(root,'robots.txt'),'utf8');
+  assert.deepEqual(robots.trim().split(/\r?\n/).filter(Boolean),['User-agent: *','Allow: /','Sitemap: '+mapURL]);
+  const xml=await readFile(resolve(root,'sitemap.xml'),'utf8');
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
+  assert.ok(xml.trimEnd().endsWith('</urlset>'));
+  const actual=[...xml.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)].map(m=>m[1].replaceAll('&amp;','&'));
+  const expected=[...pages.keys()].map(path=>new URL(path.replace(/index\.html$/,''),publicBase).href);
+  assert.deepEqual(actual.sort(),expected.sort());
 });

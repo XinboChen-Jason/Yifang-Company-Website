@@ -22,10 +22,10 @@ const chapters=[['example','看 AI 处理'],['impact','提效在哪'],['workflow
 const delivery=example.delivery.map(([point,detail])=>{
   const group=capabilities.find(c=>c.points.includes(point));
   if(!group) throw new Error('Unknown capability '+point);
-  return {point,detail,group:group.title,hash:group.english.split(' ')[0].toLowerCase()};
+  return {point,detail,group:group.title,hash:group.id};
 });
 ---
-<SiteLayout title={item.title+' — 场景案例 — 易方 MODUS'} description={item.question+' '+example.brief}>
+<SiteLayout title={item.title+'|企业AI场景案例|易方'} description={item.question+example.brief} keywords={[item.title,item.category,'企业AI落地',...new Set(delivery.map(d=>d.group))]}>
   <article class="scenario-detail">
     <nav class="case-back wrap" aria-label="面包屑">
       <a class="inline-link" data-return href={base+'cases/#item-'+item.id}><Arrow direction="left" /><span>返回场景案例</span></a>

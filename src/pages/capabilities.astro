@@ -8,19 +8,19 @@ import CapabilityLines from '../components/CapabilityLines.astro';
 import {capabilities,criteria} from '../data/content';
 const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
 ---
-<SiteLayout title="业务能力与一体化架构 — 易方 MODUS" description="从业务流程、产品体验、定制软件到 AI、数据与工程交付，六项能力构成连续责任链；五层能力栈和一体化管控轴支撑运行。">
+<SiteLayout title="企业智能体、系统开发与软件定制开发|易方业务能力" description="易方提供企业智能体开发、知识库搭建、业务系统开发与数据集成服务。了解从流程梳理、软件开发到上线验收的六项能力，判断企业哪些工作适合用 AI。" keywords={['企业智能体','企业知识库','系统开发','软件开发','定制开发','数据集成']}>
   <InnerHero page="capabilities" primary={['#capability-matrix','六项业务能力']} secondary={['#stack','五层能力栈']}>
     <Fragment slot="heading">从业务问题，<br />到系统能力。</Fragment>
-    六项能力不是六个部门，<br />而是一条服务于可运行系统的连续责任链。
+    从流程梳理、软件开发到企业智能体上线，<br />六项能力由同一支团队负责，按业务结果验收。
   </InnerHero>
 
   <section class="wrap capability-index" id="capability-matrix" aria-label="六项业务能力">
     {capabilities.map((group,i)=>(
-      <article id={'capability-'+group.english.split(' ')[0].toLowerCase()}>
+      <article id={'capability-'+group.id}>
         <CapabilityLines index={i} />
         <div>
           <h2>{group.title}</h2>
-          <p class="micro">{group.english}</p>
+          <p class="micro">{group.label}</p>
         </div>
         <ul>{group.points.map(point=><li>{point}</li>)}</ul>
       </article>
@@ -31,7 +31,7 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
   <section class="wrap chapter split-read" aria-labelledby="criteria-title">
     <div class="reading-head">
       <h2 id="criteria-title">不是所有业务流，<br />都值得上 AI。</h2>
-      <p class="micro">SCENE CRITERIA</p>
+      <p class="micro">企业AI落地的六个条件</p>
       <p class="section-intro">先给判断，再给方案。六个条件同时满足，才进入实施清单。</p>
       <a class="inline-link" href={`${base}cases/`}>探索场景案例 <Arrow /></a>
     </div>
