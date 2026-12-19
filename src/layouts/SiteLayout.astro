@@ -33,6 +33,23 @@ const identity = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline define:vars={{brandRoot: base + 'brand/', qrFile: site.contact.qrFile}}>
+      // A cold deep link should not sweep through every lazy image on its way down.
+      if (location.hash === '#contact') {
+        const root = document.documentElement;
+        root.setAttribute('data-contact-entry', '');
+        const restore = () => root.removeAttribute('data-contact-entry');
+        addEventListener('pageshow', () => requestAnimationFrame(restore), { once: true });
+        addEventListener('pointerdown', restore, { once: true, passive: true });
+        addEventListener('keydown', restore, { once: true });
+        const preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'image';
+        preload.fetchPriority = 'high';
+        preload.href = brandRoot + qrFile;
+        document.head.append(preload);
+      }
+    </script>
     <title>{title}</title>
     <meta name="robots" content={indexable ? 'index,follow' : 'noindex,nofollow'} />
     <meta name="theme-color" content={isHome ? "#04070e" : "#FFFFFF"} />

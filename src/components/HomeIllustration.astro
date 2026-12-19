@@ -1,8 +1,17 @@
 ---
+import { getImage } from 'astro:assets';
 interface Props {
   art: ImageMetadata;
+  sizes?: string;
 }
-const { art } = Astro.props;
-// Keep the original design pixels. The adjacent heading identifies each illustration.
+const { art, sizes = '100vw' } = Astro.props;
+// High-density phones keep the original dimensions. Desktop uses the source file.
+const mobile = await Promise.all([Math.round(art.width * .75), art.width].map(async width => {
+  const image = await getImage({ src: art, width, format: 'webp', quality: 97 });
+  return `${image.src} ${width}w`;
+}));
 ---
-<img src={art.src} width={art.width} height={art.height} alt="" decoding="async" loading="lazy" />
+<picture>
+  <source media="(max-width:767px)" srcset={mobile.join(', ')} sizes={sizes} />
+  <img src={art.src} width={art.width} height={art.height} alt="" decoding="async" loading="lazy" />
+</picture>

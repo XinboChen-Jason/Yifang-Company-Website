@@ -9,8 +9,11 @@
 | [TypeScript](https://github.com/microsoft/TypeScript) | 5.9.3 | Apache-2.0；开发期类型检查 |
 | [playwright-core](https://github.com/microsoft/playwright) | 1.64.1 | Apache-2.0；本地现有 Chrome 验证，无浏览器下载 |
 | [subset-font](https://github.com/papandreou/subset-font) | 2.4.0 | BSD-3-Clause；本机字体裁剪，HarfBuzz WASM / WOFF2 工具链见 lockfile |
+| [fontkitten](https://github.com/delucis/fontkitten) | 1.0.3 | MIT；构建时读取本地字体的字符覆盖范围 |
 
 ## 本地字体
+
+构建时 `build/split-fonts.mjs` 按首页、企业介绍等内页及其余页面的用字拆分已授权的中文字库。分片沿用原字库授权和字重，保留原有授权文件。调整页面文字后会重新分片。
 
 - **Noto Sans SC**：Copyright 2014–2021 Adobe，SIL Open Font License 1.1，保留名称 Source。来源为 [google/fonts 固定提交](https://github.com/google/fonts/tree/2894aab31764f10f29c421bdfd2340d3b382d384/ofl/notosanssc)。完整授权在 `public/fonts/noto-sans-sc-subset-OFL.txt`。
 - **Inter**：Copyright 2020 The Inter Project Authors，SIL Open Font License 1.1。来源为 [google/fonts 固定提交](https://github.com/google/fonts/tree/e1d6480102fed30739fead0faee463101f892c8f/ofl/inter)。完整授权在 `public/fonts/inter-subset-OFL.txt`。

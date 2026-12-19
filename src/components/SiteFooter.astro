@@ -22,7 +22,12 @@ const base=import.meta.env.BASE_URL.replace(/\/?$/,'/');
       </div>
       <div class="footer-contact" id="contact">
         <h3>立足深圳 / 大湾区</h3>
-        <img class="footer-qr" src={`${base}brand/wechat.png`} width="560" height="560" loading="lazy" alt="易方微信二维码" />
+        <img class="footer-qr" src={`${base}brand/${site.contact.qrFile}`} width="560" height="560" loading="lazy" fetchpriority="high" alt="易方微信二维码" />
+        <section class="qr-recovery" aria-label="联系帮助" hidden>
+          <p role="status">二维码加载失败</p>
+          <button type="button" data-retry>重新加载</button>
+          <button type="button" data-copy-phone>复制电话</button>
+        </section>
         <a class="footer-phone" href={`tel:${site.contact.phone}`}>联系电话：<span>{site.contact.phone}</span></a>
         <a class="footer-email" href={`mailto:${site.contact.email}`}>邮箱: <span>{site.contact.email}</span></a>
       </div>

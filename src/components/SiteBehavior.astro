@@ -1,4 +1,47 @@
 <script>
+  const qr = document.querySelector<HTMLImageElement>('.footer-qr')!;
+  const recovery = document.querySelector<HTMLElement>('.qr-recovery')!;
+  const retry = recovery.querySelector<HTMLButtonElement>('[data-retry]')!;
+  const message = recovery.querySelector('p')!;
+  const phone = document.querySelector<HTMLElement>('.footer-phone span')!;
+
+  function failed() {
+    qr.hidden = true;
+    recovery.hidden = false;
+    retry.disabled = false;
+    message.textContent = '二维码加载失败';
+  }
+  qr.addEventListener('error', failed);
+  qr.addEventListener('load', () => {
+    if (recovery.contains(document.activeElement)) phone.parentElement?.focus({preventScroll:true});
+    recovery.hidden = true;
+    qr.hidden = false;
+  });
+  if (location.hash === '#contact') qr.loading = 'eager';
+  if (qr.complete && !qr.naturalWidth) failed();
+
+  retry.addEventListener('click', () => {
+    retry.disabled = true;
+    message.textContent = '正在加载…';
+    const url = new URL(qr.src);
+    url.searchParams.set('retry', String(Date.now()));
+    qr.loading = 'eager';
+    qr.src = url.href;
+  });
+  recovery.querySelector('[data-copy-phone]')!.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(phone.textContent!.trim());
+      message.textContent = '电话已复制';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(phone);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      message.textContent = '请长按号码复制';
+    }
+  });
+
   const menu=document.querySelector<HTMLButtonElement>('.menu-toggle');
   const nav=document.querySelector<HTMLElement>('#main-navigation');
   if(menu&&nav){

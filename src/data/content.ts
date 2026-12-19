@@ -8,7 +8,7 @@ export const site = {
   hero:{label:'企业AI与智能体 · 定制软件与数据集成',heading:['把复杂，','做成可运行的系统。'],intro:'让系统适应人'},
   about:'易方是面向企业的数字化与 AI 交付服务商。我们立足深圳，扎根大湾区，从企业的岗位流程出发，把软件开发、数据集成与企业智能体建设连起来，交付能上线、能验收、能交接的系统。',
   philosophy:'我们相信，复杂问题的答案藏在一套可复用的方法里。先看清工作怎样完成，再决定哪些交给系统，哪些由人把关。',
-  contact:{phone:'17792951092',email:'contact@modus-co.com',copyright:'© 2026 深圳市易方化科技有限公司'},
+  contact:{phone:'17792951092',email:'contact@modus-co.com',qrFile:'wechat.png',copyright:'© 2026 深圳市易方化科技有限公司'},
   commitments:[
     {title:'交付闭环，而非软件堆砌',description:'交付真正跑起来的结果，覆盖梳理、建设、上线与运行。'},
     {title:'先数据化，后智能化',description:'流程先跑通，口径先统一，数据先沉淀，再叠加 AI。'},

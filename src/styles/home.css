@@ -238,6 +238,7 @@
 .home-page .service-row { gap: 3vw; grid-template-columns: 4fr 5.4fr }
 .home-page .service-row.reverse { grid-template-columns: 5.4fr 4fr }
 .service-art { min-width: 0; width: 100%; justify-self: center }
+.service-art picture, .stack-figure picture { display: contents }
 .service-art img { width: 100%; transform: translate3d(0,var(--offset,0),0) }
 /* Blend just the paper margins into the page without shifting the artwork's colours. */
 @supports (mask-composite: intersect) {

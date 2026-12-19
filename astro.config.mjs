@@ -1,14 +1,17 @@
 import { defineConfig } from 'astro/config';
 import { site, base, indexable } from './publication.mjs';
+import { splitFonts } from './build/split-fonts.mjs';
 
 export default defineConfig({
   site,
   base,
   output: 'static',
+  // Deliver layout rules with the document, even when a second request fails.
+  build: { inlineStylesheets: 'always' },
   trailingSlash: 'always',
   // The Pages workflow only uploads dist. Keep formal builds separate.
   outDir: indexable ? './artifacts/production' : './dist',
-  integrations: indexable ? [{
+  integrations: [splitFonts(), ...(indexable ? [{
     name: 'production-sitemap',
     hooks: {
       'astro:config:setup': ({ injectRoute }) => {
@@ -24,5 +27,5 @@ export default defineConfig({
         }
       },
     },
-  }] : [],
+  }] : [])],
 });

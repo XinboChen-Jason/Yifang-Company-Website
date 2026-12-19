@@ -28,7 +28,7 @@
   --line:#dde2e9;
   --footer:#111;
   --header:88px;
-  font-family:'Noto Sans SC','Noto Sans SC Cases','PingFang SC','Microsoft YaHei',sans-serif;
+  font-family:var(--local-sc,'Noto Sans SC','Noto Sans SC Cases'),'PingFang SC','Microsoft YaHei',sans-serif;
   color:var(--ink);
   background:var(--white);
   color-scheme:light;
@@ -115,7 +115,7 @@ main:focus,section:focus {
   display:none
 }
 .section-label {
-  font:600 12px/1.8 Inter,'Noto Sans SC',sans-serif;
+  font:600 12px/1.8 Inter,var(--local-sc,'Noto Sans SC'),sans-serif;
   color:var(--blue);
   letter-spacing:.1em
 }
@@ -781,12 +781,28 @@ main:focus,section:focus {
   justify-self:center
 }
 .menu-ready .footer-contact#contact { scroll-margin-top:calc(var(--header) + 10px) }
-.footer-qr {
+html[data-contact-entry] { scroll-behavior:auto!important }
+.footer-qr,.qr-recovery {
   background:white;
   padding:15px;
   width:180px;
   margin-inline:auto;
   border-radius:5px
+}
+.qr-recovery {
+  display:grid;
+  place-content:center;
+  height:180px;
+  color:var(--ink);
+  font-size:14px
+}
+.qr-recovery button {
+  background:none;
+  border:0;
+  width:150px;
+  min-height:44px;
+  color:#194bd2;
+  text-decoration:underline
 }
 /* Keep the quiet zone while aligning the PNG modules on high-density screens. */
 @media (min-resolution:3dppx) {
