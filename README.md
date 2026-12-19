@@ -14,7 +14,7 @@ npm run verify:build
 npm run preview -- --host 127.0.0.1 --port 4323
 ```
 
-打开 `http://127.0.0.1:4323/Yifang-Company-Website/`。使用构建预览核对实际子路径。`dist/` 不提交。
+打开 `http://127.0.0.1:4323/`。使用构建预览核对根目录下的链接和资源。`dist/` 不提交。
 
 ## 内容与结构
 

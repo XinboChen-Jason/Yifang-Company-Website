@@ -1,13 +1,13 @@
 import test from 'node:test';
+import { site, base, indexable } from '../../publication.mjs';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {resolve,relative,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 const contract=JSON.parse(await readFile(new URL('./contract.json',import.meta.url),'utf8'));
 const production=process.env.YIFANG_TARGET==='production';
-const origin=process.env.YIFANG_ORIGIN ? new URL(process.env.YIFANG_ORIGIN).origin : 'https://xinbochen-jason.github.io';
+const origin=process.env.YIFANG_ORIGIN ? new URL(process.env.YIFANG_ORIGIN).origin : 'https://modus-co.cn';
 if (production) assert.ok(process.env.YIFANG_ORIGIN && !origin.endsWith('.github.io'));
-if (process.env.YIFANG_ORIGIN) contract.basePath='/';
 const root=resolve(process.env.YIFANG_TEST_DIST || (production?'artifacts/production':'dist'));
 async function files(dir){const result=[];for(const entry of await readdir(dir,{withFileTypes:true})){const path=resolve(dir,entry.name);if(entry.isDirectory())result.push(...await files(path));else result.push(path);}return result;}
 const output=await files(root);
@@ -184,9 +184,29 @@ test('no obsolete contact or image-generation notices reach the website',()=>{
 test('company and team entry points resolve to the dedicated About page',()=>{
  const about=pages.get('about/index.html');for(const text of ['面向企业的数字化与 AI 交付服务商','一套可复用的方法','认识核心团队'])assert.ok(plain(about).includes(text),text);assert.equal((about.match(/交付承诺/g)||[]).length,3);
  assert.match(home,/href="[^"]*\/about\/">了解易方/);assert.match(home,/href="[^"]*\/about\/#team">认识核心团队/);assert.match(pages.get('approach/index.html'),/href="[^"]*\/about\/#team">了解核心团队/);
- for(const [route,html]of pages)assert.doesNotMatch(html,/href="\/Yifang-Company-Website\/#team"/,route);
+ for(const [route,html]of pages)assert.doesNotMatch(html,/href="\/#team"/,route);
 });
-test('every local link and anchor resolves inside the static project subpath',async()=>{
+test('custom domain serves every page and asset at the root without the former project path',async()=>{
+  assert.equal(base,'/');
+  assert.equal(contract.basePath,'/');
+  assert.equal(site,origin);
+  assert.equal(indexable,production);
+  for (const file of output) {
+    if (!/\.(?:html|js|css|xml|txt)$/i.test(file)) continue;
+    const text=await readFile(file,'utf8');
+    assert.doesNotMatch(text,/\/Yifang-Company-Website\/|xinbochen-jason\.github\.io/i,relative(root,file));
+  }
+  for(const [route,html] of pages){
+    for(const [,set] of html.matchAll(/\bsrcset="([^"]+)"/g)){
+      for(const entry of set.split(',')){
+        const path=entry.trim().split(/\s+/)[0];
+        assert.match(path,/^\/(?!\/)/,route+' '+path);
+        assert.ok(output.includes(resolve(root,decodeURIComponent(new URL(path,origin).pathname.slice(1)))),route+' '+path);
+      }
+    }
+  }
+});
+test('every local link and anchor resolves inside the static site root',async()=>{
 
  for(const [route,html]of pages){for(const [,reference]of html.matchAll(/(?:src|href)="([^"]+)"/g)){if(reference.startsWith('data:'))continue;const url=new URL(reference.replaceAll('&amp;','&'),origin+contract.basePath+route.replace(/index\.html$/,''));if(url.origin!==origin)continue;assert.ok(url.pathname.startsWith(contract.basePath),reference);const file=resolve(root,decodeURIComponent(url.pathname.slice(contract.basePath.length)),url.pathname.endsWith('/')?'index.html':'');const target=await readFile(file);if(url.hash)assert.ok(target.toString('utf8').includes('id="'+decodeURIComponent(url.hash.slice(1))+'"'),route+' '+reference);}}
 });

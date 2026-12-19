@@ -10,13 +10,13 @@ npm run verify:build
 npm run preview -- --host 127.0.0.1 --port 4323
 ```
 
-本机打开 `http://127.0.0.1:4323/Yifang-Company-Website/`。预览绑定回环地址，手机不能把这台电脑的 `127.0.0.1` 当成外网网址访问。电脑浏览器可检查手机尺寸；真实手机验证需要后续获准的可达地址。
+本机打开 `http://127.0.0.1:4323/`。预览绑定回环地址，手机不能把这台电脑的 `127.0.0.1` 当成外网网址访问。电脑浏览器可检查手机尺寸；真实手机验证需要后续获准的可达地址。
 
 构建输出在 `dist/`，不提交。验收脚本另启随机本地端口并自行关闭；截图与 JSON 证据在 Git 外的 `../runs/validation/`，本轮专用证据可通过 `--evidence-root` 指定在项目 runs 内。
 
 ## Pages 发布
 
-仓库已经启用 Pages；公开网址为 `https://xinbochen-jason.github.io/Yifang-Company-Website/`。实际部署证据为与 main 提交一致的成功 Actions 运行及线上页面检查。
+仓库已经启用 Pages；公开网址为 `https://modus-co.cn/`。`www.modus-co.cn` 跳转到根域名。构建采用根路径 `/`，保留临时展示模式及禁止索引设置。实际部署证据为与 main 提交一致的成功 Actions 运行及线上页面检查。
 
 `.github/workflows/preview.yml` 保持仅 `workflow_dispatch`。`candidate_sha` 必须等于完整已审查提交，默认 `publish_pages=false` 只构建与上传 artifact；部署还要求显式 true 和 `main` 分支。工作流继续仅手动触发；推送分支不会自动发布。
 
