@@ -4,7 +4,11 @@ import {readFile,readdir} from 'node:fs/promises';
 import {resolve,relative,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 const contract=JSON.parse(await readFile(new URL('./contract.json',import.meta.url),'utf8'));
-const root=resolve('dist');
+const production=process.env.YIFANG_TARGET==='production';
+const origin=process.env.YIFANG_ORIGIN ? new URL(process.env.YIFANG_ORIGIN).origin : 'https://xinbochen-jason.github.io';
+if (production) assert.ok(process.env.YIFANG_ORIGIN && !origin.endsWith('.github.io'));
+if (process.env.YIFANG_ORIGIN) contract.basePath='/';
+const root=resolve(process.env.YIFANG_TEST_DIST || (production?'artifacts/production':'dist'));
 async function files(dir){const result=[];for(const entry of await readdir(dir,{withFileTypes:true})){const path=resolve(dir,entry.name);if(entry.isDirectory())result.push(...await files(path));else result.push(path);}return result;}
 const output=await files(root);
 const pages=new Map(await Promise.all(output.filter(p=>extname(p)==='.html').map(async path=>[relative(root,path).replaceAll('\\','/'),await readFile(path,'utf8')])));
@@ -12,7 +16,7 @@ const home=pages.get('index.html');
 const plain=s=>s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 test('all forty-one pages have Chinese semantic content and unique identity',()=>{
  assert.equal(pages.size,41);
- for(const [path,html]of pages){assert.match(html,/<html[^>]+lang="zh-CN"/);assert.match(html,/<title[^>]*>[^<]*易方/);assert.equal((html.match(/<h1\b/g)||[]).length,1,path);for(const tag of ['header','main','footer'])assert.match(html,new RegExp('<'+tag+'\\b'));assert.match(html,/<link[^>]+rel="canonical"/);assert.ok(plain(html).length>400);assert.doesNotMatch(html,/<iframe\b|<form\b/i);}
+ for(const [path,html]of pages){assert.match(html,/<html[^>]+lang="zh-CN"/);assert.match(html,/<title[^>]*>[^<]*易方/);assert.equal((html.match(/<h1\b/g)||[]).length,1,path);for(const tag of ['header','main','footer'])assert.match(html,new RegExp('<'+tag+'\\b'));assert.ok(plain(html).length>400);assert.doesNotMatch(html,/<iframe\b|<form\b/i);}
 });
 test('six projects have distinct evidence, chapters and consultation routes',()=>{
  const list=pages.get('cases/index.html');
@@ -35,7 +39,7 @@ test('six projects have distinct evidence, chapters and consultation routes',()=
    for(const phrase of [title,'项目实录',...terms,'运行实录','现场取舍','前后对比','交付验收','上线前','上线后','验收记录']) {
      assert.ok(text.includes(phrase),slug+' '+phrase);
    }
-   for(const element of ['<title>','name="description"','property="og:description"']) {
+   for(const element of ['<title>','property="og:description"',...(production?['name="description"']:[])]) {
      const start=html.indexOf(element);
      assert.ok(start>=0 && html.slice(start,start+180).includes('项目实录'),slug+' '+element);
    }
@@ -183,21 +187,21 @@ test('company and team entry points resolve to the dedicated About page',()=>{
  for(const [route,html]of pages)assert.doesNotMatch(html,/href="\/Yifang-Company-Website\/#team"/,route);
 });
 test('every local link and anchor resolves inside the static project subpath',async()=>{
- const origin='https://xinbochen-jason.github.io';
+
  for(const [route,html]of pages){for(const [,reference]of html.matchAll(/(?:src|href)="([^"]+)"/g)){if(reference.startsWith('data:'))continue;const url=new URL(reference.replaceAll('&amp;','&'),origin+contract.basePath+route.replace(/index\.html$/,''));if(url.origin!==origin)continue;assert.ok(url.pathname.startsWith(contract.basePath),reference);const file=resolve(root,decodeURIComponent(url.pathname.slice(contract.basePath.length)),url.pathname.endsWith('/')?'index.html':'');const target=await readFile(file);if(url.hash)assert.ok(target.toString('utf8').includes('id="'+decodeURIComponent(url.hash.slice(1))+'"'),route+' '+reference);}}
 });
 test('build output has no original PDFs, raw materials or private execution records',()=>{
  for(const file of output){const path=relative(root,file).replaceAll('\\','/');assert.doesNotMatch(path,/(?:^|\/)(?:private|inbox|materials|runs|\.runtime|node_modules|\.git)(?:\/|$)/i);assert.doesNotMatch(path,/\.(?:zip|pdf|docx|pptx|xlsx|pem|key)$/i);assert.doesNotMatch(path,/二维码|名片|创始人|探索过程/);}
 });
 
-const publicBase=new URL(contract.basePath,'https://xinbochen-jason.github.io');
+const publicBase=new URL(contract.basePath,origin);
 const mapURL=new URL('sitemap.xml',publicBase).href;
 const meta=(html,key)=>html.match(new RegExp('<meta (?:name|property)="'+key+'" content="([^"]+)"'))?.[1];
-test('Chinese search and share copy stays specific to each canonical page', async()=>{
+test('Chinese page titles and share copy stay intact in both editions', async()=>{
   const targets=['AI','智能体','企业AI','企业AI落地','企业智能体','系统开发','软件开发','定制开发'];
   assert.equal(contract.homeTitle,'易方|企业AI与智能体');
   assert.ok(home.includes('<title>'+contract.homeTitle+'</title>'));
-  assert.deepEqual(meta(home,'keywords').split(','),targets);
+  if(production) assert.deepEqual(meta(home,'keywords').split(','),targets);
   const body=plain(home.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1]);
   for(const word of targets) assert.ok(body.includes(word),'Missing home content: '+word);
   const descriptions=new Set();
@@ -207,34 +211,51 @@ test('Chinese search and share copy stays specific to each canonical page', asyn
   };
   for(const [route,html] of pages){
     const expected=new URL(route.replace(/index\.html$/,''),publicBase).href;
-    const desc=meta(html,'description');
+    const desc=meta(html,'og:description');
     const title=html.match(/<title>([^<]+)<\/title>/)[1];
-    assert.ok(desc && meta(html,'keywords'),route);
+    assert.ok(desc,route);
     assert.ok(!descriptions.has(desc),route);descriptions.add(desc);
     assert.equal(meta(html,'og:site_name'),contract.brand,route);
     assert.equal(meta(html,'og:title'),title,route);
-    assert.equal(meta(html,'og:description'),desc,route);
-    assert.equal(meta(html,'og:url'),expected,route);
-    assert.equal(meta(html,'robots'),'index,follow',route);
-    assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[expected],route);
-    assert.ok(html.includes('rel="sitemap" type="application/xml" href="'+mapURL+'"'),route);
+    assert.deepEqual([...html.matchAll(/<meta name="robots" content="([^"]+)"/g)].map(m=>m[1]),
+      [production?'index,follow':'noindex,nofollow'],route);
+    if(production) {
+      assert.equal(meta(html,'description'),desc,route);
+      assert.ok(meta(html,'keywords'),route);
+      assert.equal(meta(html,'og:url'),expected,route);
+      assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[expected],route);
+      assert.ok(html.includes('rel="sitemap" type="application/xml" href="'+mapURL+'"'),route);
+      assert.ok(html.includes('href="'+contract.basePath+'sitemap.xml">网站地图'),route);
+    } else {
+      assert.doesNotMatch(html,/<meta name="(?:keywords|description)"|property="og:url"|rel="(?:canonical|sitemap)"|sitemap\.xml|网站地图|application\/ld\+json|schema\.org/i,route);
+    }
     checkCopy(plain(html).replace(contract.contact.email,''),route);
     checkCopy([desc,meta(html,'keywords'),meta(html,'og:site_name')].join(' '),route);
     for(const [,value] of html.matchAll(/\b(?:alt|aria-label|placeholder|title|data-keywords)="([^"]+)"/g)) checkCopy(value,route);
   }
-  const identity=JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
-  assert.equal(identity.name,contract.brand);
-  assert.equal(identity.url,publicBase.href);
-  assert.equal(identity.description,meta(home,'description'));
-  assert.equal(identity.publisher.name,'深圳市易方化科技有限公司');
+  if(production) {
+    const identity=JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    assert.equal(identity.name,contract.brand);
+    assert.equal(identity.url,publicBase.href);
+    assert.equal(identity.description,meta(home,'description'));
+    assert.equal(identity.publisher.name,'深圳市易方化科技有限公司');
+  }
   for(const file of ['yifang.svg','yifang-mark.svg']){
     const svg=await readFile(resolve(root,'brand',file),'utf8');
     checkCopy(plain(svg),file);
     assert.match(svg,/aria-label="易方"/);
   }
 });
-test('crawler rules and XML cover exactly the public HTML routes',async()=>{
+test('preview stays out of search and only production exposes a complete sitemap',async()=>{
   const robots=await readFile(resolve(root,'robots.txt'),'utf8');
+  if(!production) {
+    assert.deepEqual(robots.trim().split(/\r?\n/),[
+      'User-agent: Baiduspider','User-agent: Sogou web spider','User-agent: 360Spider',
+      'User-agent: YisouSpider','Disallow: '+contract.basePath,
+    ]);
+    assert.ok(!output.some(file=>/sitemap.*\.(xml|txt)(\.gz)?$/i.test(file)));
+    return;
+  }
   assert.deepEqual(robots.trim().split(/\r?\n/).filter(Boolean),['User-agent: *','Allow: /','Sitemap: '+mapURL]);
   const xml=await readFile(resolve(root,'sitemap.xml'),'utf8');
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'));
